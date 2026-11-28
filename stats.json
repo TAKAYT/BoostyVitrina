@@ -62,6 +62,16 @@
       "description": "Сбор на \"Всеобщий отбор укротитель драконов\" на покупку глав с 276-305 После сбора сразу начнётся озвучка тайтла!",
       "finished": false,
       "url": "https://boosty.to/darktaka/single-payment/donation/843692/target"
+    },
+    {
+      "id": "845525",
+      "current": 170,
+      "target": 170,
+      "type": "subscribers",
+      "currency": "",
+      "description": "Спокойно смогу уделять время Boosty и выпускать для вас манхвы! Спасибо вам большое за поддержку🧡",
+      "finished": false,
+      "url": "https://boosty.to/darktaka"
     }
   ],
   "tg_news": [
@@ -133,6 +143,6 @@
     "is_night": true,
     "weather": "rain",
     "weather_code": 71,
-    "updated_at": "2026-11-28T19:31:07+03:00"
+    "updated_at": "2026-11-28T20:00:15+03:00"
   }
 }
