@@ -1,6 +1,6 @@
 {
   "month": "2026_11",
-  "updated_at": "2026-11-29T12:49:32Z",
+  "updated_at": "2026-11-29T22:23:40Z",
   "namespace": "takayt_vitrina_2026_11",
   "total_votes_cast": 0,
   "total_monthly_searches": 0,
@@ -463,7 +463,7 @@
       "monthly_searches": 0,
       "rank": 0,
       "tier_level": 1,
-      "updated_at": "17/10/2026"
+      "updated_at": "29/11/2026"
     },
     "1e28989c-12f8-4ef8-904b-2d3c8ba59412": {
       "title": "Эволюция некроманта: Мой аватар — скелет",
@@ -1678,7 +1678,7 @@
   },
   "months_archive": {
     "2026_11": {
-      "updated_at": "2026-11-29T12:49:32Z",
+      "updated_at": "2026-11-29T22:23:40Z",
       "total_votes_cast": 0,
       "total_monthly_searches": 0,
       "items": {
@@ -2140,7 +2140,7 @@
           "monthly_searches": 0,
           "rank": 0,
           "tier_level": 1,
-          "updated_at": "17/10/2026"
+          "updated_at": "29/11/2026"
         },
         "1e28989c-12f8-4ef8-904b-2d3c8ba59412": {
           "title": "Эволюция некроманта: Мой аватар — скелет",
