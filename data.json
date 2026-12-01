@@ -5325,18 +5325,18 @@
     "hidden_tags": [],
     "chapters": 60,
     "internet_chapters": 60,
-    "free_chapters": 52,
-    "paid_chapters": 8,
+    "free_chapters": 60,
+    "paid_chapters": 0,
     "posts_count": 4,
-    "free_posts_count": 3,
-    "paid_posts_count": 1,
+    "free_posts_count": 4,
+    "paid_posts_count": 0,
     "latest_range": "53-60 гл.",
     "week_range": "53-60 гл.",
     "week_posts_count": 1,
     "week_post_image": "media_cache/covers/ya_ubil_boga_s_pomoschyu_mificheskogo_ta_36fedd64-9952-482c-b44b-.jpg",
     "week_post_link": "https://boosty.to/darktaka/posts/1c412680-fabe-411b-b0d5-045802e4fd8e?utm_campaign=ya_ubil_boga_s_pomoschyu_mificheskogo_talanta",
     "has_free": true,
-    "free_text": "1-52 гл. бесплатно",
+    "free_text": "1-60 гл. бесплатно",
     "free_posts": [
       {
         "post_id": "f5647bdd-5977-40f1-ba15-ac61ea077c86",
@@ -5358,6 +5358,13 @@
         "range": "42-52 гл.",
         "date": "17.10.2026",
         "link": "https://boosty.to/darktaka/posts/23bdd30b-6e8d-4fa1-9a75-6359851dce28?utm_campaign=ya_ubil_boga_s_pomoschyu_mificheskogo_talanta"
+      },
+      {
+        "post_id": "1c412680-fabe-411b-b0d5-045802e4fd8e",
+        "title": "Я убил бога с помощью мифического таланта 53-60 гл.",
+        "range": "53-60 гл.",
+        "date": "29.11.2026",
+        "link": "https://boosty.to/darktaka/posts/1c412680-fabe-411b-b0d5-045802e4fd8e?utm_campaign=ya_ubil_boga_s_pomoschyu_mificheskogo_talanta"
       }
     ],
     "all_posts": [
@@ -5406,11 +5413,11 @@
         "range": "53-60 гл.",
         "start_ch": 53,
         "end_ch": 60,
-        "is_free": false,
+        "is_free": true,
         "tier_level": 1,
         "ts": 1795983198,
         "date": "29.11.2026",
-        "image": "https://images.boosty.to/image/3574a604-2c06-4789-8ecc-7240b2ece68a",
+        "image": "https://images.boosty.to/image/a16a4c10-1b7d-4eb1-a43c-58d107549d34",
         "link": "https://boosty.to/darktaka/posts/1c412680-fabe-411b-b0d5-045802e4fd8e?utm_campaign=ya_ubil_boga_s_pomoschyu_mificheskogo_talanta"
       }
     ],
@@ -6494,6 +6501,113 @@
     "monthly_searches": 0
   },
   {
+    "id": "b6b8be7b-17e5-406c-92a5-7ca80ed50935",
+    "metric_tag": "prizyvayuschij_demonov_povelitel_bezdny",
+    "utm_campaign": "prizyvayuschij_demonov_povelitel_bezdny",
+    "vote_key": "v_b6b8be7b17e5406c92a57ca80ed50935",
+    "title": "Призывающий демонов Повелитель Бездны",
+    "alt_titles": [
+      "Владыка Бездны, зовущий демонов"
+    ],
+    "image": "media_cache/covers/prizyvayuschij_demonov_povelitel_bezdny_b6b8be7b-17e5-406c-92a5-.jpg",
+    "remote_image": "https://images.boosty.to/image/3df30f94-dbc3-4f4e-b0f0-2d440343eb10",
+    "content_type": "manhua",
+    "is_frozen": false,
+    "is_romance": false,
+    "is_completed": false,
+    "hidden_tags": [],
+    "chapters": 95,
+    "internet_chapters": 95,
+    "free_chapters": 86,
+    "paid_chapters": 9,
+    "posts_count": 3,
+    "free_posts_count": 2,
+    "paid_posts_count": 1,
+    "latest_range": "87-95 гл.",
+    "week_range": "87-95 гл.",
+    "week_posts_count": 1,
+    "week_post_image": "media_cache/covers/prizyvayuschij_demonov_povelitel_bezdny_b6b8be7b-17e5-406c-92a5-.jpg",
+    "week_post_link": "https://boosty.to/darktaka/posts/8e9dbe4e-752b-4bf5-8b27-911f3f56548f?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
+    "has_free": true,
+    "free_text": "1-86 гл. бесплатно",
+    "free_posts": [
+      {
+        "post_id": "e4622fee-795d-4cc8-a79c-0f1db5a6b85a",
+        "title": "Призывающий демонов Повелитель Бездны 1-78 гл.",
+        "range": "1-78 гл.",
+        "date": "05.08.2026",
+        "link": "https://boosty.to/darktaka/posts/e4622fee-795d-4cc8-a79c-0f1db5a6b85a?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
+      },
+      {
+        "post_id": "f0c2b063-0ad8-48c5-a220-0957e133ba37",
+        "title": "Призывающий демонов Повелитель Бездны 79-86 гл.",
+        "range": "79-86 гл.",
+        "date": "09.10.2026",
+        "link": "https://boosty.to/darktaka/posts/f0c2b063-0ad8-48c5-a220-0957e133ba37?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
+      }
+    ],
+    "all_posts": [
+      {
+        "post_id": "e4622fee-795d-4cc8-a79c-0f1db5a6b85a",
+        "title": "Призывающий демонов Повелитель Бездны 1-78 гл.",
+        "range": "1-78 гл.",
+        "start_ch": 1,
+        "end_ch": 78,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1785968020,
+        "date": "05.08.2026",
+        "image": "https://images.boosty.to/image/420c1472-4341-44fc-bab6-4126ef392bb3",
+        "link": "https://boosty.to/darktaka/posts/e4622fee-795d-4cc8-a79c-0f1db5a6b85a?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
+      },
+      {
+        "post_id": "f0c2b063-0ad8-48c5-a220-0957e133ba37",
+        "title": "Призывающий демонов Повелитель Бездны 79-86 гл.",
+        "range": "79-86 гл.",
+        "start_ch": 79,
+        "end_ch": 86,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1791572172,
+        "date": "09.10.2026",
+        "image": "https://images.boosty.to/image/6ab4ce87-e478-4504-a1b5-baaffa7e51ec",
+        "link": "https://boosty.to/darktaka/posts/f0c2b063-0ad8-48c5-a220-0957e133ba37?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
+      },
+      {
+        "post_id": "8e9dbe4e-752b-4bf5-8b27-911f3f56548f",
+        "title": "Призывающий демонов Повелитель Бездны 87-95 гл.",
+        "range": "87-95 гл.",
+        "start_ch": 87,
+        "end_ch": 95,
+        "is_free": false,
+        "tier_level": 1,
+        "ts": 1796085306,
+        "date": "01.12.2026",
+        "image": "https://images.boosty.to/image/0c8d36d3-9fdf-4f0e-925e-cc6ee5930129",
+        "link": "https://boosty.to/darktaka/posts/8e9dbe4e-752b-4bf5-8b27-911f3f56548f?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
+      }
+    ],
+    "genres": [
+      "подземелья",
+      "призыв",
+      "демоны"
+    ],
+    "last_update": "01/12/2026",
+    "timestamp": 1796085306,
+    "created_ts": 1785968020,
+    "is_1_to_n": true,
+    "tier": "Базовый уровень 1 ур. 250 ₽",
+    "tier_level": 1,
+    "latest_post_id": "8e9dbe4e-752b-4bf5-8b27-911f3f56548f",
+    "latest_post_link": "https://boosty.to/darktaka/posts/8e9dbe4e-752b-4bf5-8b27-911f3f56548f?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
+    "free_post_id": "e4622fee-795d-4cc8-a79c-0f1db5a6b85a",
+    "free_post_link": "https://boosty.to/darktaka/posts/e4622fee-795d-4cc8-a79c-0f1db5a6b85a?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
+    "sub_link": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link&utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
+    "link": "https://boosty.to/darktaka/bundle/b6b8be7b-17e5-406c-92a5-7ca80ed50935?isFromShowcasePreview=true&view=feed&utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
+    "votes": 0,
+    "monthly_searches": 0
+  },
+  {
     "id": "a6a8b222-3706-4dcf-92ed-6e4eef2d5917",
     "metric_tag": "ya_mogu_kopirovat_sposobnosti_drugih",
     "utm_campaign": "ya_mogu_kopirovat_sposobnosti_drugih",
@@ -6642,100 +6756,6 @@
     "free_post_link": "https://boosty.to/darktaka/posts/35f686af-3fc4-4bd8-b17d-cac4bcf35998?utm_campaign=ya_mogu_kopirovat_sposobnosti_drugih",
     "sub_link": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link&utm_campaign=ya_mogu_kopirovat_sposobnosti_drugih",
     "link": "https://boosty.to/darktaka/bundle/a6a8b222-3706-4dcf-92ed-6e4eef2d5917?isFromShowcasePreview=true&view=feed&utm_campaign=ya_mogu_kopirovat_sposobnosti_drugih",
-    "votes": 0,
-    "monthly_searches": 0
-  },
-  {
-    "id": "b6b8be7b-17e5-406c-92a5-7ca80ed50935",
-    "metric_tag": "prizyvayuschij_demonov_povelitel_bezdny",
-    "utm_campaign": "prizyvayuschij_demonov_povelitel_bezdny",
-    "vote_key": "v_b6b8be7b17e5406c92a57ca80ed50935",
-    "title": "Призывающий демонов Повелитель Бездны",
-    "alt_titles": [
-      "Владыка Бездны, зовущий демонов"
-    ],
-    "image": "media_cache/covers/prizyvayuschij_demonov_povelitel_bezdny_b6b8be7b-17e5-406c-92a5-.jpg",
-    "remote_image": "https://images.boosty.to/image/3df30f94-dbc3-4f4e-b0f0-2d440343eb10",
-    "content_type": "manhua",
-    "is_frozen": false,
-    "is_romance": false,
-    "is_completed": false,
-    "hidden_tags": [],
-    "chapters": 86,
-    "internet_chapters": 86,
-    "free_chapters": 86,
-    "paid_chapters": 0,
-    "posts_count": 2,
-    "free_posts_count": 2,
-    "paid_posts_count": 0,
-    "latest_range": "79-86 гл.",
-    "week_range": "79-86 гл.",
-    "week_posts_count": 0,
-    "week_post_image": "media_cache/covers/prizyvayuschij_demonov_povelitel_bezdny_b6b8be7b-17e5-406c-92a5-.jpg",
-    "week_post_link": "https://boosty.to/darktaka/posts/f0c2b063-0ad8-48c5-a220-0957e133ba37?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
-    "has_free": true,
-    "free_text": "1-86 гл. бесплатно",
-    "free_posts": [
-      {
-        "post_id": "e4622fee-795d-4cc8-a79c-0f1db5a6b85a",
-        "title": "Призывающий демонов Повелитель Бездны 1-78 гл.",
-        "range": "1-78 гл.",
-        "date": "05.08.2026",
-        "link": "https://boosty.to/darktaka/posts/e4622fee-795d-4cc8-a79c-0f1db5a6b85a?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
-      },
-      {
-        "post_id": "f0c2b063-0ad8-48c5-a220-0957e133ba37",
-        "title": "Призывающий демонов Повелитель Бездны 79-86 гл.",
-        "range": "79-86 гл.",
-        "date": "09.10.2026",
-        "link": "https://boosty.to/darktaka/posts/f0c2b063-0ad8-48c5-a220-0957e133ba37?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
-      }
-    ],
-    "all_posts": [
-      {
-        "post_id": "e4622fee-795d-4cc8-a79c-0f1db5a6b85a",
-        "title": "Призывающий демонов Повелитель Бездны 1-78 гл.",
-        "range": "1-78 гл.",
-        "start_ch": 1,
-        "end_ch": 78,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1785968020,
-        "date": "05.08.2026",
-        "image": "https://images.boosty.to/image/420c1472-4341-44fc-bab6-4126ef392bb3",
-        "link": "https://boosty.to/darktaka/posts/e4622fee-795d-4cc8-a79c-0f1db5a6b85a?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
-      },
-      {
-        "post_id": "f0c2b063-0ad8-48c5-a220-0957e133ba37",
-        "title": "Призывающий демонов Повелитель Бездны 79-86 гл.",
-        "range": "79-86 гл.",
-        "start_ch": 79,
-        "end_ch": 86,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1791572172,
-        "date": "09.10.2026",
-        "image": "https://images.boosty.to/image/6ab4ce87-e478-4504-a1b5-baaffa7e51ec",
-        "link": "https://boosty.to/darktaka/posts/f0c2b063-0ad8-48c5-a220-0957e133ba37?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
-      }
-    ],
-    "genres": [
-      "подземелья",
-      "призыв",
-      "демоны"
-    ],
-    "last_update": "09/10/2026",
-    "timestamp": 1791572172,
-    "created_ts": 1785968020,
-    "is_1_to_n": true,
-    "tier": "Базовый уровень 1 ур. 250 ₽",
-    "tier_level": 1,
-    "latest_post_id": "f0c2b063-0ad8-48c5-a220-0957e133ba37",
-    "latest_post_link": "https://boosty.to/darktaka/posts/f0c2b063-0ad8-48c5-a220-0957e133ba37?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
-    "free_post_id": "e4622fee-795d-4cc8-a79c-0f1db5a6b85a",
-    "free_post_link": "https://boosty.to/darktaka/posts/e4622fee-795d-4cc8-a79c-0f1db5a6b85a?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
-    "sub_link": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link&utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
-    "link": "https://boosty.to/darktaka/bundle/b6b8be7b-17e5-406c-92a5-7ca80ed50935?isFromShowcasePreview=true&view=feed&utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
     "votes": 0,
     "monthly_searches": 0
   },
