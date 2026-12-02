@@ -6533,18 +6533,18 @@
     "hidden_tags": [],
     "chapters": 95,
     "internet_chapters": 95,
-    "free_chapters": 86,
-    "paid_chapters": 9,
+    "free_chapters": 95,
+    "paid_chapters": 0,
     "posts_count": 3,
-    "free_posts_count": 2,
-    "paid_posts_count": 1,
+    "free_posts_count": 3,
+    "paid_posts_count": 0,
     "latest_range": "87-95 гл.",
     "week_range": "87-95 гл.",
     "week_posts_count": 1,
     "week_post_image": "media_cache/covers/prizyvayuschij_demonov_povelitel_bezdny_b6b8be7b-17e5-406c-92a5-.jpg",
     "week_post_link": "https://boosty.to/darktaka/posts/8e9dbe4e-752b-4bf5-8b27-911f3f56548f?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny",
     "has_free": true,
-    "free_text": "1-86 гл. бесплатно",
+    "free_text": "1-95 гл. бесплатно",
     "free_posts": [
       {
         "post_id": "e4622fee-795d-4cc8-a79c-0f1db5a6b85a",
@@ -6559,6 +6559,13 @@
         "range": "79-86 гл.",
         "date": "09.10.2026",
         "link": "https://boosty.to/darktaka/posts/f0c2b063-0ad8-48c5-a220-0957e133ba37?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
+      },
+      {
+        "post_id": "8e9dbe4e-752b-4bf5-8b27-911f3f56548f",
+        "title": "Призывающий демонов Повелитель Бездны 87-95 гл.",
+        "range": "87-95 гл.",
+        "date": "01.12.2026",
+        "link": "https://boosty.to/darktaka/posts/8e9dbe4e-752b-4bf5-8b27-911f3f56548f?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
       }
     ],
     "all_posts": [
@@ -6594,11 +6601,11 @@
         "range": "87-95 гл.",
         "start_ch": 87,
         "end_ch": 95,
-        "is_free": false,
+        "is_free": true,
         "tier_level": 1,
         "ts": 1796085306,
         "date": "01.12.2026",
-        "image": "https://images.boosty.to/image/0c8d36d3-9fdf-4f0e-925e-cc6ee5930129",
+        "image": "https://images.boosty.to/image/bb97a940-9320-42ef-8711-cd38ae46c626",
         "link": "https://boosty.to/darktaka/posts/8e9dbe4e-752b-4bf5-8b27-911f3f56548f?utm_campaign=prizyvayuschij_demonov_povelitel_bezdny"
       }
     ],
@@ -17557,8 +17564,8 @@
     "free_posts_count": 1,
     "paid_posts_count": 7,
     "latest_range": "71-80 гл.",
-    "week_range": "61-80 гл.",
-    "week_posts_count": 2,
+    "week_range": "71-80 гл.",
+    "week_posts_count": 0,
     "week_post_image": "media_cache/covers/ya_podnimu_etu_semyu_1fde5adf-6d67-489e-a80f-.jpg",
     "week_post_link": "https://boosty.to/darktaka/posts/c61ca53a-44b8-4542-8648-f8730f2ed42a?utm_campaign=ya_podnimu_etu_semyu",
     "has_free": true,

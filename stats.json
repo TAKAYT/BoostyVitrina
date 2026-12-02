@@ -1,9 +1,9 @@
 {
   "avatar": "https://images.boosty.to/user/9985474/avatar?change_time=1793782238",
-  "subscribers": 1443,
+  "subscribers": 1445,
   "posts": 721,
-  "total_free_chapters": 6167,
-  "total_paid_chapters": 3455,
+  "total_free_chapters": 6176,
+  "total_paid_chapters": 3446,
   "total_voiced_chapters": 9622,
   "total_internet_chapters": 11955,
   "tiers": [
@@ -13,6 +13,9 @@
       "name": "Базовый уровень 1 ур.",
       "price": 250,
       "old_price": 0,
+      "discount_percent": 0,
+      "has_discount": false,
+      "discount_label": "",
       "url": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link"
     },
     {
@@ -21,6 +24,9 @@
       "name": "Основной уровень 2 ур.",
       "price": 500,
       "old_price": 0,
+      "discount_percent": 0,
+      "has_discount": false,
+      "discount_label": "",
       "url": "https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link"
     },
     {
@@ -29,6 +35,9 @@
       "name": "Максимальная поддержка",
       "price": 1000,
       "old_price": 0,
+      "discount_percent": 0,
+      "has_discount": false,
+      "discount_label": "",
       "url": "https://boosty.to/darktaka/purchase/3979820?ssource=DIRECT&share=subscription_link"
     }
   ],
@@ -62,16 +71,6 @@
       "description": "Сбор на \"Всеобщий отбор укротитель драконов\" на покупку глав с 276-305 После сбора сразу начнётся озвучка тайтла!",
       "finished": false,
       "url": "https://boosty.to/darktaka/single-payment/donation/843692/target"
-    },
-    {
-      "id": "845525",
-      "current": 170,
-      "target": 170,
-      "type": "subscribers",
-      "currency": "",
-      "description": "Спокойно смогу уделять время Boosty и выпускать для вас манхвы! Спасибо вам большое за поддержку🧡",
-      "finished": false,
-      "url": "https://boosty.to/darktaka"
     }
   ],
   "tg_news": [
@@ -124,9 +123,9 @@
   ],
   "ambient_state": {
     "season": "winter",
-    "is_night": false,
-    "weather": "clear",
-    "weather_code": 2,
-    "updated_at": "2026-12-02T16:24:44+03:00"
+    "is_night": true,
+    "weather": "fireflies",
+    "weather_code": 3,
+    "updated_at": "2026-12-03T00:53:38+03:00"
   }
 }
