@@ -1,5 +1,6 @@
 import urllib.request
 import urllib.parse
+import urllib.error
 import json
 import re
 import datetime
@@ -25,13 +26,18 @@ ALT_TITLES_FILE = 'alt_titles.json'
 _METEO_LAT = 45.0428
 _METEO_LON = 41.9734
 
+# Стандартные User-Agent поисковых ботов игнорируются счётчиками посещений,
+# без X-Requested-With / Cookie запрос не выглядит как живой заход пользователя.
+BOOSTY_BOT_USER_AGENTS = [
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)',
+    'TakaCatalogSyncBot/5.0 (+https://github.com/darktaka; Bot; NoTrack)'
+]
+
 BOOSTY_API_HEADERS = {
-    'User-Agent': 'TakaCatalogSyncBot/5.0 (+https://github.com/darktaka; API-Sync; Bot; NoTrack)',
-    'Accept': 'application/json, text/plain, */*',
-    'Accept-Language': 'ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7',
-    'X-Requested-With': 'XMLHttpRequest',
+    'User-Agent': BOOSTY_BOT_USER_AGENTS[0],
+    'Accept': 'application/json',
     'X-Currency': 'RUB',
-    'Cookie': 'currency=RUB; lang=ru',
     'DNT': '1',
     'Sec-GPC': '1',
     'Purpose': 'prefetch',
@@ -164,16 +170,40 @@ CANDIDATE_MISSING_TITLES = [
 
 
 def fetch_json(url, timeout=18, extra_headers=None, post_data=None, is_boosty=False):
-    hdrs = dict(BOOSTY_API_HEADERS if is_boosty else EXTERNAL_HEADERS)
-    if extra_headers:
-        hdrs.update(extra_headers)
     data_bytes = None
     if post_data is not None:
         data_bytes = json.dumps(post_data).encode('utf-8')
-        hdrs['Content-Type'] = 'application/json'
-    req = urllib.request.Request(url, data=data_bytes, headers=hdrs)
-    with urllib.request.urlopen(req, timeout=timeout) as response:
-        return json.loads(response.read().decode('utf-8', errors='ignore'))
+
+    if not is_boosty:
+        hdrs = dict(EXTERNAL_HEADERS)
+        if extra_headers:
+            hdrs.update(extra_headers)
+        if data_bytes is not None:
+            hdrs['Content-Type'] = 'application/json'
+        req = urllib.request.Request(url, data=data_bytes, headers=hdrs)
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            return json.loads(response.read().decode('utf-8', errors='ignore'))
+
+    last_err = None
+    for ua in BOOSTY_BOT_USER_AGENTS:
+        hdrs = dict(BOOSTY_API_HEADERS)
+        hdrs['User-Agent'] = ua
+        if extra_headers:
+            hdrs.update(extra_headers)
+        if data_bytes is not None:
+            hdrs['Content-Type'] = 'application/json'
+        req = urllib.request.Request(url, data=data_bytes, headers=hdrs)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                return json.loads(response.read().decode('utf-8', errors='ignore'))
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in (403, 429):
+                continue
+            raise
+    if last_err:
+        raise last_err
+    return {}
 
 
 def fetch_text_external(url, timeout=16):
@@ -206,7 +236,7 @@ def fetch_rub_exchange_rate(currency_code="USD"):
 
 def extract_goal_sums_in_rub(t, goal_type):
     raw_cur = float(t.get('currentSum', 0) or 0)
-    raw_target = float(t.get('targetSum', 200) or 200)
+    raw_target = float(t.get('targetSum', 0) or 0)
 
     if goal_type != 'money':
         return int(round(raw_cur)), int(round(raw_target))
@@ -913,56 +943,198 @@ def fetch_outdoor_weather_state():
     }
 
 
+def _extract_rub_amount(obj, *keys):
+    if not isinstance(obj, dict):
+        return 0
+    for k in keys:
+        val = obj.get(k)
+        if isinstance(val, dict):
+            rub = val.get('RUB')
+            if rub is not None:
+                try:
+                    num = int(round(float(rub)))
+                    if num > 0:
+                        return num
+                except Exception:
+                    pass
+        elif val is not None:
+            try:
+                num = int(round(float(val)))
+                if num > 0:
+                    return num
+            except Exception:
+                pass
+    return 0
+
+
+def _extract_active_promo_for_level(lv, base_price):
+    """Извлекает активную скидку (процент и/или новую цену в RUB) из объекта уровня Boosty."""
+    now_ts = int(time.time())
+    promo_candidates = []
+
+    raw_promos = lv.get('promos') or lv.get('sales') or lv.get('discounts')
+    if isinstance(raw_promos, list):
+        promo_candidates.extend(p for p in raw_promos if isinstance(p, dict))
+    for single_key in ('promo', 'sale', 'discount', 'activePromo', 'subscriptionPromo'):
+        single = lv.get(single_key)
+        if isinstance(single, dict):
+            promo_candidates.append(single)
+
+    best_price = 0
+    best_percent = 0
+
+    # Прямое поле процента скидки на уровне
+    for pct_key in ('discountPercent', 'salePercent', 'discount'):
+        v = lv.get(pct_key)
+        if isinstance(v, (int, float)) and 0 < v < 100:
+            best_percent = max(best_percent, int(round(v)))
+
+    for p in promo_candidates:
+        if p.get('isFinished') is True or p.get('isActive') is False or p.get('isDeleted') is True:
+            continue
+        start_ts = int(p.get('startTime') or p.get('startAt') or 0)
+        end_ts = int(p.get('endTime') or p.get('endAt') or p.get('expiresAt') or 0)
+        if start_ts > 0 and now_ts < start_ts:
+            continue
+        if end_ts > 0 and now_ts > end_ts:
+            continue
+
+        pct = 0
+        for pk in ('discountPercent', 'percent', 'discount', 'salePercent', 'value'):
+            v = p.get(pk)
+            if isinstance(v, (int, float)) and 0 < v < 100:
+                pct = int(round(v))
+                break
+
+        promo_price = _extract_rub_amount(
+            p,
+            'currencyNewPrices', 'currencyPrices', 'currencyDiscountPrices',
+            'newPrice', 'discountPrice', 'discountedPrice', 'salePrice', 'price'
+        )
+        if promo_price > 0 and (base_price <= 0 or promo_price < base_price):
+            if best_price == 0 or promo_price < best_price:
+                best_price = promo_price
+            if base_price > promo_price:
+                calc_pct = int(round((1.0 - (promo_price / float(base_price))) * 100))
+                if 0 < calc_pct < 100:
+                    best_percent = max(best_percent, calc_pct)
+        elif pct > 0:
+            best_percent = max(best_percent, pct)
+
+    return best_price, best_percent
+
+
 def fetch_boosty_subscription_levels():
-    tiers = []
+    tiers_by_num = {}
     try:
         raw = fetch_json(f'https://api.boosty.to/v1/blog/{BLOG_NAME}/subscription_level/?currency=RUB', is_boosty=True)
         levels = raw.get('data', []) if isinstance(raw, dict) else []
         for lv in levels:
             if not isinstance(lv, dict):
                 continue
+            if lv.get('isArchived') is True or lv.get('deleted') is True:
+                continue
+
             lid = str(lv.get('id') or '').strip()
-            api_price = int(lv.get('price') or 0)
-            old_price = int(lv.get('oldPrice') or 0)
-            if lid == TIER_2_ID or (450 <= api_price <= 600):
+            raw_name = str(lv.get('name') or '').strip()
+            low_name = raw_name.lower()
+
+            api_price = _extract_rub_amount(lv, 'currencyPrices', 'price')
+            old_price = _extract_rub_amount(lv, 'oldCurrencyPrices', 'baseCurrencyPrices', 'oldPrice', 'originalPrice', 'basePrice')
+
+            # Пропускаем бесплатный уровень "Отслеживать" (price == 0 и неизвестный ID)
+            if lv.get('isFree') is True or (api_price <= 0 and old_price <= 0 and lid not in (TIER_1_ID, TIER_2_ID, TIER_3_ID)):
+                continue
+
+            # Извлекаем возможную активную промо-скидку
+            promo_price, promo_percent = _extract_active_promo_for_level(lv, max(api_price, old_price))
+
+            effective_price = api_price
+            regular_price = old_price
+
+            if promo_price > 0:
+                base_for_promo = max(api_price, old_price)
+                if base_for_promo > promo_price:
+                    regular_price = base_for_promo
+                    effective_price = promo_price
+            elif promo_percent > 0:
+                if regular_price > effective_price > 0:
+                    pass
+                elif effective_price > 0:
+                    regular_price = effective_price
+                    effective_price = max(1, int(round(regular_price * (100 - promo_percent) / 100.0)))
+
+            # Определяем номер тарифа: сначала строго по ID, затем по названию, и только потом по базовой цене (не сломается при скидке!)
+            ref_price = max(effective_price, regular_price)
+            if lid == TIER_1_ID:
+                t_num = 1
+            elif lid == TIER_2_ID:
                 t_num = 2
-            elif lid == TIER_3_ID or api_price >= 900:
+            elif lid == TIER_3_ID:
                 t_num = 3
+            elif '3 ур' in low_name or 'максимальн' in low_name:
+                t_num = 3
+            elif '2 ур' in low_name or 'основной' in low_name or 'лиценз' in low_name:
+                t_num = 2
+            elif '1 ур' in low_name or 'базов' in low_name:
+                t_num = 1
+            elif ref_price >= 900:
+                t_num = 3
+            elif 450 <= ref_price <= 700:
+                t_num = 2
             else:
                 t_num = 1
 
             default_cfg = TIER_DEFAULTS[t_num]
-            safe_price = api_price if api_price >= 50 else default_cfg["price"]
-            raw_name = str(lv.get('name') or '').strip()
-            if t_num == 3 and (not raw_name or "2 ур" in raw_name.lower()):
+
+            has_discount = regular_price > effective_price > 0
+            if not has_discount:
+                safe_price = effective_price if effective_price >= 50 else default_cfg["price"]
+                safe_old_price = 0
+                discount_percent = 0
+            else:
+                safe_price = max(1, effective_price)
+                safe_old_price = regular_price
+                discount_percent = promo_percent if 0 < promo_percent < 100 else int(round((1.0 - safe_price / float(safe_old_price)) * 100))
+                if discount_percent <= 0:
+                    has_discount = False
+                    safe_old_price = 0
+
+            if t_num == 3 and (not raw_name or "2 ур" in low_name):
                 safe_name = default_cfg["name"]
             else:
                 safe_name = raw_name or default_cfg["name"]
 
-            tiers.append({
+            tiers_by_num[t_num] = {
                 "id": lid or default_cfg["id"],
                 "tier": t_num,
                 "name": safe_name,
                 "price": safe_price,
-                "old_price": old_price if old_price >= 50 else 0,
+                "old_price": safe_old_price,
+                "discount_percent": discount_percent,
+                "has_discount": has_discount,
+                "discount_label": f"-{discount_percent}%" if has_discount else "",
                 "url": SUB_LINKS.get(t_num, f"https://boosty.to/{BLOG_NAME}/purchase/{lid}?ssource=DIRECT&share=subscription_link")
-            })
-        tiers.sort(key=lambda x: x['tier'])
+            }
     except Exception:
         pass
 
-    if not tiers:
-        tiers = [
-            {
+    tiers = []
+    for t_num, cfg in sorted(TIER_DEFAULTS.items()):
+        if t_num in tiers_by_num:
+            tiers.append(tiers_by_num[t_num])
+        else:
+            tiers.append({
                 "id": cfg["id"],
                 "tier": t_num,
                 "name": cfg["name"],
                 "price": cfg["price"],
                 "old_price": 0,
+                "discount_percent": 0,
+                "has_discount": False,
+                "discount_label": "",
                 "url": SUB_LINKS[t_num]
-            }
-            for t_num, cfg in sorted(TIER_DEFAULTS.items())
-        ]
+            })
     return tiers
 
 
@@ -1372,6 +1544,18 @@ def load_extra_config():
     return {"custom_tags": []}
 
 
+def _is_completed_subscriber_goal(goal):
+    if not isinstance(goal, dict):
+        return False
+    if str(goal.get("type") or "").strip().lower() != "subscribers":
+        return False
+    if bool(goal.get("finished")):
+        return True
+    target = int(float(goal.get("target") or 0))
+    current = int(float(goal.get("current") or 0))
+    return target <= 0 or current >= target
+
+
 def get_blog_stats_and_goals(catalog_items=None):
     stats = {
         "avatar": "",
@@ -1382,18 +1566,7 @@ def get_blog_stats_and_goals(catalog_items=None):
         "total_voiced_chapters": 0,
         "total_internet_chapters": 0,
         "tiers": [],
-        "goals": [
-            {
-                "id": "",
-                "current": 173,
-                "target": 200,
-                "type": "subscribers",
-                "currency": "RUB",
-                "description": "Устроим теплый закрытый стрим и сможем чаще выкупать главы!",
-                "finished": False,
-                "url": f"https://boosty.to/{BLOG_NAME}"
-            }
-        ],
+        "goals": [],
         "tg_news": [],
         "yt_videos": [],
         "ambient_state": fetch_outdoor_weather_state()
@@ -1405,7 +1578,7 @@ def get_blog_stats_and_goals(catalog_items=None):
                 prev_stats = json.load(f)
                 if isinstance(prev_stats, dict):
                     for k in ['avatar', 'subscribers', 'posts', 'goals', 'tiers']:
-                        if prev_stats.get(k):
+                        if prev_stats.get(k) is not None:
                             stats[k] = prev_stats[k]
         except Exception:
             pass
@@ -1430,6 +1603,7 @@ def get_blog_stats_and_goals(catalog_items=None):
         stats["tiers"] = tiers
 
     goals_found = []
+    goals_api_ok = False
     target_endpoints = [
         f'https://api.boosty.to/v1/target/{BLOG_NAME}/?currency=RUB',
         f'https://api.boosty.to/v1/blog/{BLOG_NAME}/target/?currency=RUB',
@@ -1439,7 +1613,7 @@ def get_blog_stats_and_goals(catalog_items=None):
     for endpoint in target_endpoints:
         try:
             raw_targets = fetch_json(endpoint, is_boosty=True)
-            target_list = []
+            target_list = None
             if isinstance(raw_targets, dict):
                 data_part = raw_targets.get('data', raw_targets)
                 if isinstance(data_part, list):
@@ -1452,11 +1626,21 @@ def get_blog_stats_and_goals(catalog_items=None):
             elif isinstance(raw_targets, list):
                 target_list = raw_targets
 
+            if target_list is None:
+                continue
+
+            goals_api_ok = True
             for t in target_list:
                 if isinstance(t, dict) and t.get('targetSum'):
                     target_id = str(t.get('id') or '').strip()
                     goal_type = str(t.get('type') or 'subscribers').strip().lower()
                     cur_rub, target_rub = extract_goal_sums_in_rub(t, goal_type)
+                    is_finished = bool(t.get('finished') or t.get('isFinished') or False)
+                    if target_rub <= 0:
+                        continue
+                    # Если цель по подписчикам уже выполнена — убираем её
+                    if goal_type == 'subscribers' and (is_finished or cur_rub >= target_rub):
+                        continue
                     raw_url = str(t.get('url') or t.get('link') or '').strip()
                     if not raw_url:
                         if goal_type == 'money' and target_id:
@@ -1472,20 +1656,24 @@ def get_blog_stats_and_goals(catalog_items=None):
                         "type": goal_type,
                         "currency": "RUB" if goal_type == "money" else "",
                         "description": str(t.get('description') or '').strip(),
-                        "finished": bool(t.get('finished') or t.get('isFinished') or False),
+                        "finished": is_finished,
                         "url": raw_url
                     })
-            if goals_found:
-                print(
-                    f"Цели Boosty ({len(goals_found)} шт.): "
-                    + ", ".join(f"{g['type']}:{g['current']}/{g['target']}" for g in goals_found)
-                )
-                break
+            print(
+                f"Цели Boosty ({len(goals_found)} шт.): "
+                + (", ".join(f"{g['type']}:{g['current']}/{g['target']}" for g in goals_found) or "нет активных")
+            )
+            break
         except Exception:
             continue
 
-    if goals_found:
+    if goals_api_ok:
         stats["goals"] = goals_found
+    else:
+        stats["goals"] = [
+            g for g in (stats.get("goals") or [])
+            if not _is_completed_subscriber_goal(g)
+        ]
 
     tg_news = fetch_latest_telegram_channel_news(limit=8, max_days=7)
     stats["tg_news"] = tg_news
@@ -1738,28 +1926,33 @@ def detect_post_tier_strict(post):
     sub_id = ""
     sub_name = ""
     sub_price = 0
+    sub_old_price = 0
     if isinstance(sub_obj, dict):
         sub_id = str(sub_obj.get('id') or '').strip()
         sub_name = str(sub_obj.get('name') or sub_obj.get('title') or '').lower().strip()
-        try:
-            sub_price = float(sub_obj.get('price') or 0)
-        except Exception:
-            sub_price = 0
+        sub_price = _extract_rub_amount(sub_obj, 'currencyPrices', 'price')
+        sub_old_price = _extract_rub_amount(sub_obj, 'oldCurrencyPrices', 'oldPrice', 'originalPrice')
 
     try:
         direct_price = float(post_price or 0)
     except Exception:
         direct_price = 0
 
-    if not sub_id and sub_price == 0 and direct_price == 0:
+    if not sub_id and sub_price == 0 and sub_old_price == 0 and direct_price == 0:
         return {"name": "Бесплатный доступ", "level": 1, "is_free": True}
 
+    # Строгая проверка по ID уровня гарантирует, что скидка не собьёт уровень поста
+    if sub_id == TIER_1_ID:
+        return {"name": "Базовый уровень 1 ур. 250 ₽", "level": 1, "is_free": False}
+    if sub_id == TIER_2_ID:
+        return {"name": "Основной уровень 2 ур. 500 ₽", "level": 2, "is_free": False}
+
+    ref_sub_price = max(sub_price, sub_old_price)
     is_tier_2 = (
-        sub_id == TIER_2_ID
-        or 'основной уровень' in sub_name
+        'основной уровень' in sub_name
         or '2 ур' in sub_name
-        or (450 <= sub_price <= 600)
-        or (450 <= direct_price <= 600)
+        or (450 <= ref_sub_price <= 700)
+        or (450 <= direct_price <= 700)
     )
     if is_tier_2:
         return {"name": "Основной уровень 2 ур. 500 ₽", "level": 2, "is_free": False}
@@ -1837,7 +2030,8 @@ def match_posts_for_bundle(bundle, all_blog_posts, posts_by_id, global_first_pos
         if is_exact_title_match(norm_title, aliases, p, alt_titles_cfg):
             matched_map[pid] = p
 
-    if len(matched_map) < max(expected_count, 2):
+    # Не делаем лишние запросы к API бандла, если все ожидаемые посты уже найдены в общей выгрузке
+    if expected_count > 0 and len(matched_map) < expected_count:
         try:
             raw = fetch_json(
                 f'https://api.boosty.to/v1/blog/{BLOG_NAME}/bundle/{bundle_id}/post/?limit=100',
