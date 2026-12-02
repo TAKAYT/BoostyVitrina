@@ -27,7 +27,7 @@
   const state = {
     catalog: [],
     stats: {},
-    tiers: C.DEFAULT_TIERS,
+    tiers: C.DEFAULT_TIERS.map((t) => ({ ...t, discount_percent: 0, has_discount: false })),
     ytVideos: [],
     tgNews: [],
     typeOverrides: {},
@@ -342,6 +342,9 @@
     sec.style.display = "block";
     track.innerHTML = items.map((item) => {
       const tierObj = state.tiers.find((t) => t.tier === item.tier) || state.tiers[0];
+      const subText = tierObj.has_discount
+        ? `${tierObj.price} ₽ (${tierObj.discount}) ↗`
+        : `${tierObj.price} ₽ ↗`;
       return `
         <div class="recent-mini-card">
           <img src="${C.escapeHtml(item.image)}" referrerpolicy="no-referrer" data-fb="${C.escapeHtml(item.remote_image || "")}" alt="${C.escapeHtml(item.title)}" class="recent-mini-img" decoding="async">
@@ -349,7 +352,7 @@
             <div class="recent-mini-title">${C.escapeHtml(item.title)}</div>
             <div class="recent-mini-btns">
               <button type="button" class="recent-btn-ch" data-open-chapters="${item.id}">Главы</button>
-              <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, item.title))}" target="_blank" rel="noopener noreferrer" class="recent-btn-sub" data-ym-event="${tierObj.ymEvent}">${item.price} ₽ ↗</a>
+              <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, item.title))}" target="_blank" rel="noopener noreferrer" class="recent-btn-sub" data-ym-event="${tierObj.ymEvent}">${C.escapeHtml(subText)}</a>
             </div>
           </div>
         </div>
@@ -612,8 +615,15 @@
     if (paidCh === 0 && totalCh > freeCh) paidCh = totalCh - freeCh;
 
     const tier = C.parseTierSafe(raw);
+    const tierCfg = state.tiers.find((t) => t.tier === tier);
     const rawPrice = Number(raw.price) || 0;
-    const price = rawPrice >= 50 ? rawPrice : (tier === 2 ? 500 : tier === 3 ? 1000 : 250);
+    const price = tierCfg
+      ? tierCfg.price
+      : (rawPrice >= 50 ? rawPrice : (tier === 2 ? 500 : tier === 3 ? 1000 : 250));
+    const oldPrice = tierCfg ? (tierCfg.old_price || 0) : 0;
+    const discount = tierCfg ? (tierCfg.discount || "") : "";
+    const hasDiscount = Boolean(tierCfg && tierCfg.has_discount);
+
     const typeKey = state.typeOverrides[norm] || C.normalizeTypeKey(raw.content_type || raw.type);
 
     const isFrozen = Boolean(raw.is_frozen) || state.specialTitles.frozen_titles.includes(norm);
@@ -654,6 +664,9 @@
       url: fallbackUrl,
       tier,
       price,
+      old_price: oldPrice,
+      discount,
+      has_discount: hasDiscount,
       total_chapters: totalCh,
       free_chapters: freeCh,
       paid_chapters: paidCh,
@@ -741,6 +754,9 @@
       if (ts > 0) state.referenceNow = ts;
     }
 
+    // Сначала синхронизируем тарифы и скидки, чтобы карточки каталога получили актуальные цены
+    syncTiersFromStats();
+
     const items = Array.isArray(data) ? data : (data.items || data.catalog || []);
     state.catalog = items.map((item, idx) => normalizeItem(item, idx));
     syncDonationGoalsFromStats();
@@ -758,7 +774,6 @@
     }
 
     setupAvatar(state.stats.avatar);
-    syncTiersFromStats();
     renderTiers();
     renderRecentSection();
     populateHeaderAndStats();
@@ -775,23 +790,60 @@
   function syncTiersFromStats() {
     const rawTiers = state.stats.tiers;
     if (!Array.isArray(rawTiers) || rawTiers.length === 0) return;
+
     state.tiers = C.DEFAULT_TIERS.map((def) => {
       const found = rawTiers.find((t) => Number(t.tier) === def.tier);
-      if (!found) return def;
+      if (!found) {
+        return { ...def, discount_percent: 0, has_discount: false };
+      }
+
       const apiPrice = Number(found.price) || 0;
-      const price = apiPrice >= 50 ? apiPrice : def.price;
-      const oldPrice = Number(found.old_price || 0);
-      const discount = oldPrice > price ? `-${Math.round((1 - price / oldPrice) * 100)}%` : "";
+      let oldPrice = Number(found.old_price || 0);
+      let discountPct = Number(found.discount_percent || 0);
+
+      const hasExplicitDiscount = Boolean(found.has_discount) || (oldPrice > apiPrice && apiPrice > 0) || (discountPct > 0 && discountPct < 100);
+      const price = apiPrice >= (hasExplicitDiscount ? 1 : 50) ? apiPrice : def.price;
+
+      if (oldPrice <= price && discountPct > 0 && discountPct < 100) {
+        oldPrice = Math.round(price / (1 - discountPct / 100));
+      }
+      if (oldPrice > price && discountPct <= 0) {
+        discountPct = Math.round((1 - price / oldPrice) * 100);
+      }
+
+      const hasDiscount = oldPrice > price && discountPct > 0;
+      const discount = hasDiscount ? (String(found.discount_label || "").trim() || `-${discountPct}%`) : "";
       const safeTitle = (def.tier === 3 && String(found.name || "").includes("2 ур")) ? def.title : (found.name || def.title);
+
       return {
         ...def,
         title: safeTitle,
         price,
-        old_price: oldPrice,
+        old_price: hasDiscount ? oldPrice : 0,
+        discount_percent: hasDiscount ? discountPct : 0,
+        has_discount: hasDiscount,
         discount,
         url: found.url || def.url
       };
     });
+  }
+
+  function updateAccessTabTierPrices() {
+    const t1 = state.tiers.find((t) => t.tier === 1);
+    const t2 = state.tiers.find((t) => t.tier === 2);
+
+    const updateTab = (accessKey, tierObj, labelPrefix, badgeId) => {
+      const btn = document.querySelector(`#accessTabs .access-tab[data-access="${accessKey}"]`);
+      if (!btn || !tierObj) return;
+      const cntText = document.getElementById(badgeId)?.textContent || "0";
+      const discHtml = tierObj.has_discount
+        ? `<span class="tab-discount-badge">${C.escapeHtml(tierObj.discount)}</span>`
+        : "";
+      btn.innerHTML = `${labelPrefix} • ${tierObj.price} ₽ ${discHtml}<span class="tab-badge" id="${badgeId}">${C.escapeHtml(cntText)}</span>`;
+    };
+
+    updateTab("tier1", t1, "1 уровень", "cntTier1");
+    updateTab("tier2", t2, "2 уровень", "cntTier2");
   }
 
   function renderTiers() {
@@ -799,10 +851,21 @@
     if (!grid) return;
 
     grid.innerHTML = state.tiers.map((t) => {
-      const disc = t.discount ? `<span class="tariff-discount">${C.escapeHtml(t.discount)}</span>` : "";
-      const btnLabel = t.tier === 2 ? `Открыть все тайтлы • ${t.price} ₽/мес` : `Открыть • ${t.price} ₽/мес`;
+      const disc = t.has_discount
+        ? `<span class="tariff-discount">Скидка ${C.escapeHtml(t.discount)}</span>`
+        : "";
+      const priceRowHtml = t.has_discount
+        ? `<div class="tariff-price-row">
+             <span class="tariff-old-price">${t.old_price} ₽</span>
+             <span class="tariff-new-price">${t.price} ₽/мес</span>
+           </div>`
+        : "";
+      const btnLabel = t.tier === 2
+        ? `Открыть все тайтлы • ${t.price} ₽/мес`
+        : `Открыть • ${t.price} ₽/мес`;
+
       return `
-        <div class="tariff-card ${t.featured ? "is-featured" : ""}" data-tier-card="${t.tier}">
+        <div class="tariff-card ${t.featured ? "is-featured" : ""} ${t.has_discount ? "has-discount" : ""}" data-tier-card="${t.tier}">
           <div class="tariff-head">
             <div>
               <span class="tariff-kicker">${C.escapeHtml(t.kicker)}</span>
@@ -814,12 +877,15 @@
             </div>
           </div>
           <p class="tariff-desc">${C.escapeHtml(t.desc)}</p>
+          ${priceRowHtml}
           <a href="${C.escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="btn tariff-cta" data-ym-event="${t.ymEvent}">
             ${C.escapeHtml(btnLabel)}
           </a>
         </div>
       `;
     }).join("");
+
+    updateAccessTabTierPrices();
   }
 
   function populateHeaderAndStats() {
@@ -827,23 +893,33 @@
     C.setText("ytCountBadge", state.ytVideos.length);
     C.setText("tgCountBadge", state.tgNews.length);
 
-    // Берём строго цели по платным подписчикам (игнорируем денежные донаты type === "money")
+    // Берём строго активные невыполненные цели по платным подписчикам (игнорируем денежные донаты type === "money")
     const allGoals = Array.isArray(state.stats.goals) ? state.stats.goals : [];
-    const subGoals = allGoals
-      .filter((g) => String(g.type || "").toLowerCase() === "subscribers")
+    const activeSubGoals = allGoals
+      .filter((g) => {
+        if (String(g.type || "").toLowerCase() !== "subscribers") return false;
+        if (g.finished) return false;
+        const cur = Number(g.current || 0);
+        const target = Number(g.target || 0);
+        return target > 0 && cur < target;
+      })
       .sort((a, b) => Number(a.target || 0) - Number(b.target || 0));
 
-    const goal = subGoals.find((g) => Number(g.current || 0) < Number(g.target || 0))
-      || subGoals[subGoals.length - 1]
-      || {};
+    const goal = activeSubGoals[0] || null;
+    const goalSection = document.getElementById("goalSection");
 
-    const paidSubs = Number(goal.current ?? 175);
-    const goalTarget = Number(goal.target || 200);
-    const pct = Math.min(100, Math.round((paidSubs / Math.max(1, goalTarget)) * 100));
-    if (goal.description) C.setText("goalTitleLeft", `Цель канала: ${goal.description}`);
-    C.setText("goalNumbersRight", `${paidSubs} из ${goalTarget} (${pct}%)`);
-    const bar = document.getElementById("goalBar");
-    if (bar) bar.style.width = pct + "%";
+    if (goal) {
+      const paidSubs = Math.max(0, Number(goal.current || 0));
+      const goalTarget = Math.max(1, Number(goal.target || 1));
+      const pct = Math.min(100, Math.round((paidSubs / goalTarget) * 100));
+      C.setText("goalTitleLeft", goal.description ? `Цель канала: ${goal.description}` : "Цель канала по подписчикам");
+      C.setText("goalNumbersRight", `${paidSubs} из ${goalTarget} (${pct}%)`);
+      const bar = document.getElementById("goalBar");
+      if (bar) bar.style.width = pct + "%";
+      goalSection?.classList.add("has-active-goal");
+    } else {
+      goalSection?.classList.remove("has-active-goal");
+    }
 
     const freeSum = Number(state.stats.total_free_chapters) || state.catalog.reduce((acc, it) => acc + it.free_chapters, 0);
     const paidSum = Number(state.stats.total_paid_chapters) || state.catalog.reduce((acc, it) => acc + it.paid_chapters, 0);
@@ -1083,10 +1159,14 @@
 
     const donateHtml = buildCardDonateHtml(item);
 
+    const priceHtml = item.has_discount
+      ? `${item.price} ₽ <span class="btn-discount-tag">${C.escapeHtml(item.discount)}</span>`
+      : `${item.price} ₽`;
+
     const btnsHtml = hasFree
       ? `<button type="button" class="btn card-btn card-btn-free" data-open-free="${item.id}">Смотреть бесплатно</button>
-         <button type="button" class="btn card-btn card-btn-accent" data-open-chapters="${item.id}">Все выпуски (${item.total_chapters} гл.) • ${item.price} ₽</button>`
-      : `<button type="button" class="btn card-btn card-btn-accent" data-open-chapters="${item.id}">Открыть ${item.total_chapters} гл. • ${item.price} ₽</button>`;
+         <button type="button" class="btn card-btn card-btn-accent" data-open-chapters="${item.id}">Все выпуски (${item.total_chapters} гл.) • ${priceHtml}</button>`
+      : `<button type="button" class="btn card-btn card-btn-accent" data-open-chapters="${item.id}">Открыть ${item.total_chapters} гл. • ${priceHtml}</button>`;
 
     const fetchPrio = idx < 6 ? 'fetchpriority="high"' : 'loading="lazy"';
 
