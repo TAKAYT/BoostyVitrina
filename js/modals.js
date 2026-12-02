@@ -49,6 +49,8 @@
         }];
 
     const tierObj = state.tiers.find((t) => t.tier === item.tier) || state.tiers[0];
+    const activePrice = tierObj ? tierObj.price : item.price;
+    const hasDiscount = Boolean(tierObj && tierObj.has_discount);
     const normTitle = C.strictNormalize(item.title);
 
     const rowsHtml = posts.map((p, idx) => {
@@ -114,18 +116,22 @@
          </div>`
       : "";
 
-    // Расчёт выгоды в рублях за главу
+    // Расчёт выгоды в рублях за главу (с учётом активной скидки)
     let bannerHtml = "";
     if (item.paid_chapters > 0) {
-      const perCh = item.price / item.paid_chapters;
+      const perCh = activePrice / item.paid_chapters;
       const perChText = perCh < 1 ? "меньше 1 ₽" : `≈ ${Math.round(perCh)} ₽`;
+      const discountSubHtml = hasDiscount
+        ? `<span class="tariff-discount">Скидка ${C.escapeHtml(tierObj.discount)}</span> Подписка <span class="tariff-old-price">${tierObj.old_price} ₽</span> <strong>${activePrice} ₽/мес</strong> откроет закрытые выпуски без ожидания`
+        : `Подписка ${activePrice} ₽/мес откроет закрытые выпуски без ожидания`;
+
       bannerHtml = `
         <div class="chapters-subscribe-banner">
           <div>
             <div class="chapters-banner-title">Ещё ${item.paid_chapters} глав доступны сразу по ${item.tier} уровню (${perChText} за главу)</div>
-            <div class="chapters-banner-sub">Подписка ${item.price} ₽/мес откроет закрытые выпуски без ожидания</div>
+            <div class="chapters-banner-sub">${discountSubHtml}</div>
           </div>
-          <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, item.title))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-ym-event="${tierObj.ymEvent}">Подписаться • ${item.price} ₽</a>
+          <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, item.title))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-ym-event="${tierObj.ymEvent}">Подписаться • ${activePrice} ₽</a>
         </div>`;
     }
 
@@ -262,10 +268,18 @@
     const t = state.tiers.find((x) => String(x.tier) === String(tierKey));
     const body = document.getElementById("tierInfoBody");
     if (!t || !body) return;
+    const discountHtml = t.has_discount
+      ? `<div class="tariff-price-row" style="margin-bottom:10px;">
+           <span class="tariff-discount">Скидка ${C.escapeHtml(t.discount)}</span>
+           <span class="tariff-old-price">${t.old_price} ₽</span>
+           <span class="tariff-new-price">${t.price} ₽/мес</span>
+         </div>`
+      : "";
     body.innerHTML = `
       <h2 class="modal-title-sm">${C.escapeHtml(t.title)} (${t.price} ₽/мес)</h2>
+      ${discountHtml}
       <p class="modal-text">${C.escapeHtml(t.desc)}</p>
-      <a href="${C.escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="${t.ymEvent}">Оформить на Boosty ↗</a>
+      <a href="${C.escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="${t.ymEvent}">Оформить на Boosty • ${t.price} ₽ ↗</a>
     `;
     openModal("tierInfoModal");
   }
@@ -275,17 +289,26 @@
     const v = variants[variantIdx % variants.length];
     const tier2 = state.tiers.find((t) => t.tier === 2) || C.DEFAULT_TIERS[1];
 
-    C.setText("promoBadge", v.badge);
+    const badgeText = tier2.has_discount
+      ? `Скидка ${tier2.discount} • ${tier2.price} ₽ вместо ${tier2.old_price} ₽`
+      : v.badge;
+    const ctaText = v.cta.replace(/500\s*₽/g, `${tier2.price} ₽`);
+
+    C.setText("promoBadge", badgeText);
     C.setText("promoTitle", v.title);
     C.setText("promoDesc", v.desc);
 
     const perksEl = document.getElementById("promoPerks");
     if (perksEl) {
-      perksEl.innerHTML = v.perks.map((p) => `<div class="promo-perk-item"><span class="promo-perk-dot">✓</span><span>${C.escapeHtml(p)}</span></div>`).join("");
+      const perDay = Math.max(1, Math.round(tier2.price / 30));
+      perksEl.innerHTML = v.perks.map((p) => {
+        const text = p.replace(/~16\s*₽/g, `~${perDay} ₽`);
+        return `<div class="promo-perk-item"><span class="promo-perk-dot">✓</span><span>${C.escapeHtml(text)}</span></div>`;
+      }).join("");
     }
     const ctaEl = document.getElementById("promoCtaLink");
     if (ctaEl) {
-      ctaEl.textContent = v.cta;
+      ctaEl.textContent = ctaText;
       ctaEl.href = C.buildUtmUrl(tier2.url, "promo_popup_" + (variantIdx % variants.length));
     }
     C.trackEvent("promo_popup_shown", { variant: variantIdx % variants.length });
