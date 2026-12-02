@@ -422,6 +422,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin-bottom: 14px;
 }
 
+/* Скрываем полоску цели, если активной невыполненной цели по подписчикам нет */
+#goalSection:not(.has-active-goal) .goal-header,
+#goalSection:not(.has-active-goal) .goal-progress-track {
+  display: none;
+}
+
 .goal-header {
   display: flex;
   justify-content: space-between;
@@ -498,6 +504,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   box-shadow: var(--shadow-card), 0 0 26px var(--accent-soft);
 }
 
+.tariff-card.has-discount {
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
 .tariff-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .tariff-kicker { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 3px; }
 .tariff-card.is-featured .tariff-kicker { color: var(--accent); }
@@ -513,8 +523,64 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .tariff-help-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
 
 .tariff-discount {
-  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-  background: var(--free-bg); color: var(--free-text);
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--free-bg);
+  color: var(--free-text);
+  border: 1px solid rgba(16, 185, 129, 0.30);
+  white-space: nowrap;
+}
+
+.tariff-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tariff-old-price {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.tariff-new-price {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--free-text);
+}
+
+.tab-discount-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--free-bg);
+  color: var(--free-text);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+
+.access-tab.active .tab-discount-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.btn-discount-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.25);
+  color: #D1FAE5;
+  vertical-align: middle;
 }
 
 .tariff-cta {
