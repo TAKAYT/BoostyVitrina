@@ -2964,18 +2964,18 @@
     "hidden_tags": [],
     "chapters": 116,
     "internet_chapters": 116,
-    "free_chapters": 109,
-    "paid_chapters": 7,
+    "free_chapters": 116,
+    "paid_chapters": 0,
     "posts_count": 9,
-    "free_posts_count": 8,
-    "paid_posts_count": 1,
+    "free_posts_count": 9,
+    "paid_posts_count": 0,
     "latest_range": "110-116 гл.",
     "week_range": "110-116 гл.",
     "week_posts_count": 1,
     "week_post_image": "media_cache/covers/vtorzhenie_zverej_ya_vizhu_puti_evolyuci_17639cb9-fb9a-4cc9-93d1-.jpg",
     "week_post_link": "https://boosty.to/darktaka/posts/54d28f50-b82c-4ffc-97b3-1655d9cee9d5?utm_campaign=vtorzhenie_zverej_ya_vizhu_puti_evolyucii",
     "has_free": true,
-    "free_text": "1-109 гл. бесплатно",
+    "free_text": "1-116 гл. бесплатно",
     "free_posts": [
       {
         "post_id": "f996def8-9d26-4dfd-89f6-c0bfb0163ed1",
@@ -3032,6 +3032,13 @@
         "range": "101-109 гл.",
         "date": "16.10.2026",
         "link": "https://boosty.to/darktaka/posts/d69e43ec-8218-4256-8832-fbc2e37ad5e1?utm_campaign=vtorzhenie_zverej_ya_vizhu_puti_evolyucii"
+      },
+      {
+        "post_id": "54d28f50-b82c-4ffc-97b3-1655d9cee9d5",
+        "title": "Вторжение Зверей: Я вижу пути эволюции! 110-116 гл.",
+        "range": "110-116 гл.",
+        "date": "02.12.2026",
+        "link": "https://boosty.to/darktaka/posts/54d28f50-b82c-4ffc-97b3-1655d9cee9d5?utm_campaign=vtorzhenie_zverej_ya_vizhu_puti_evolyucii"
       }
     ],
     "all_posts": [
@@ -3145,11 +3152,11 @@
         "range": "110-116 гл.",
         "start_ch": 110,
         "end_ch": 116,
-        "is_free": false,
+        "is_free": true,
         "tier_level": 1,
         "ts": 1796171443,
         "date": "02.12.2026",
-        "image": "https://images.boosty.to/image/8b37d609-62c6-44ed-acf6-75630a1ae0c6",
+        "image": "https://images.boosty.to/image/0e486bb5-735a-45b6-ae1c-9ad65b41afd2",
         "link": "https://boosty.to/darktaka/posts/54d28f50-b82c-4ffc-97b3-1655d9cee9d5?utm_campaign=vtorzhenie_zverej_ya_vizhu_puti_evolyucii"
       }
     ],
