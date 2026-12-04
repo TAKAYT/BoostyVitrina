@@ -1,6 +1,6 @@
 {
   "month": "2026_12",
-  "updated_at": "2026-12-03T17:41:10Z",
+  "updated_at": "2026-12-04T10:05:36Z",
   "namespace": "takayt_vitrina_2026_12",
   "total_votes_cast": 0,
   "total_monthly_searches": 0,
@@ -63,7 +63,7 @@
       "monthly_searches": 0,
       "rank": 0,
       "tier_level": 1,
-      "updated_at": "16/10/2026"
+      "updated_at": "04/12/2026"
     },
     "90a0fd70-24fd-4eb6-8308-685b66587653": {
       "title": "Я принял облик бога-демона и превратился в гигантского зверя разрушения!",
@@ -385,6 +385,16 @@
       "tier_level": 1,
       "updated_at": "13/10/2026"
     },
+    "ccdf271d-eb5e-420e-b0ac-452fe70aa476": {
+      "title": "Всемирный ужас: я открыл рынок читов",
+      "metric_tag": "vsemirnyj_uzhas_ya_otkryl_rynok_chitov",
+      "month": "2026_12",
+      "votes": 0,
+      "monthly_searches": 0,
+      "rank": 0,
+      "tier_level": 1,
+      "updated_at": "03/12/2026"
+    },
     "93786223-42f5-4e18-aa1a-c51ac673067d": {
       "title": "Я Запасаюсь Припасами в Замороженном Мире",
       "metric_tag": "ya_zapasayus_pripasami_v_zamorozhennom_mire",
@@ -434,16 +444,6 @@
       "rank": 0,
       "tier_level": 2,
       "updated_at": "12/11/2026"
-    },
-    "ccdf271d-eb5e-420e-b0ac-452fe70aa476": {
-      "title": "Всемирный ужас: я открыл рынок читов",
-      "metric_tag": "vsemirnyj_uzhas_ya_otkryl_rynok_chitov",
-      "month": "2026_12",
-      "votes": 0,
-      "monthly_searches": 0,
-      "rank": 0,
-      "tier_level": 1,
-      "updated_at": "11/10/2026"
     },
     "8575b244-900c-442f-98fb-02f99f7503af": {
       "title": "Битва тысячи рас: Страж, оставшийся в тылу",
@@ -3355,7 +3355,7 @@
       }
     },
     "2026_12": {
-      "updated_at": "2026-12-03T17:41:10Z",
+      "updated_at": "2026-12-04T10:05:36Z",
       "total_votes_cast": 0,
       "total_monthly_searches": 0,
       "items": {
@@ -3417,7 +3417,7 @@
           "monthly_searches": 0,
           "rank": 0,
           "tier_level": 1,
-          "updated_at": "16/10/2026"
+          "updated_at": "04/12/2026"
         },
         "90a0fd70-24fd-4eb6-8308-685b66587653": {
           "title": "Я принял облик бога-демона и превратился в гигантского зверя разрушения!",
@@ -3739,6 +3739,16 @@
           "tier_level": 1,
           "updated_at": "13/10/2026"
         },
+        "ccdf271d-eb5e-420e-b0ac-452fe70aa476": {
+          "title": "Всемирный ужас: я открыл рынок читов",
+          "metric_tag": "vsemirnyj_uzhas_ya_otkryl_rynok_chitov",
+          "month": "2026_12",
+          "votes": 0,
+          "monthly_searches": 0,
+          "rank": 0,
+          "tier_level": 1,
+          "updated_at": "03/12/2026"
+        },
         "93786223-42f5-4e18-aa1a-c51ac673067d": {
           "title": "Я Запасаюсь Припасами в Замороженном Мире",
           "metric_tag": "ya_zapasayus_pripasami_v_zamorozhennom_mire",
@@ -3788,16 +3798,6 @@
           "rank": 0,
           "tier_level": 2,
           "updated_at": "12/11/2026"
-        },
-        "ccdf271d-eb5e-420e-b0ac-452fe70aa476": {
-          "title": "Всемирный ужас: я открыл рынок читов",
-          "metric_tag": "vsemirnyj_uzhas_ya_otkryl_rynok_chitov",
-          "month": "2026_12",
-          "votes": 0,
-          "monthly_searches": 0,
-          "rank": 0,
-          "tier_level": 1,
-          "updated_at": "11/10/2026"
         },
         "8575b244-900c-442f-98fb-02f99f7503af": {
           "title": "Битва тысячи рас: Страж, оставшийся в тылу",
