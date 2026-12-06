@@ -1,6 +1,6 @@
 {
   "month": "2026_12",
-  "updated_at": "2026-12-06T01:23:36Z",
+  "updated_at": "2026-12-06T12:46:46Z",
   "namespace": "takayt_vitrina_2026_12",
   "total_votes_cast": 0,
   "total_monthly_searches": 0,
@@ -955,6 +955,16 @@
       "tier_level": 1,
       "updated_at": "18/05/2026"
     },
+    "4165d8d6-92a9-4355-b70e-533cbd24e53b": {
+      "title": "Перерождение: Повелитель мёртвых",
+      "metric_tag": "pererozhdenie_povelitel_mertvyh",
+      "month": "2026_12",
+      "votes": 0,
+      "monthly_searches": 0,
+      "rank": 0,
+      "tier_level": 1,
+      "updated_at": "06/12/2026"
+    },
     "6629c1c4-355f-42fd-8f59-42438b6198af": {
       "title": "Я обрел бессмертие в другом мире",
       "metric_tag": "ya_obrel_bessmertie_v_drugom_mire",
@@ -964,16 +974,6 @@
       "rank": 0,
       "tier_level": 1,
       "updated_at": "19/05/2026"
-    },
-    "4165d8d6-92a9-4355-b70e-533cbd24e53b": {
-      "title": "Перерождение: Повелитель мёртвых",
-      "metric_tag": "pererozhdenie_povelitel_mertvyh",
-      "month": "2026_12",
-      "votes": 0,
-      "monthly_searches": 0,
-      "rank": 0,
-      "tier_level": 1,
-      "updated_at": "18/10/2026"
     },
     "661547fe-5fcf-4d4d-86ca-4d26418f7ab9": {
       "title": "Игрок, который ест артефакты",
@@ -3355,7 +3355,7 @@
       }
     },
     "2026_12": {
-      "updated_at": "2026-12-06T01:23:36Z",
+      "updated_at": "2026-12-06T12:46:46Z",
       "total_votes_cast": 0,
       "total_monthly_searches": 0,
       "items": {
@@ -4309,6 +4309,16 @@
           "tier_level": 1,
           "updated_at": "18/05/2026"
         },
+        "4165d8d6-92a9-4355-b70e-533cbd24e53b": {
+          "title": "Перерождение: Повелитель мёртвых",
+          "metric_tag": "pererozhdenie_povelitel_mertvyh",
+          "month": "2026_12",
+          "votes": 0,
+          "monthly_searches": 0,
+          "rank": 0,
+          "tier_level": 1,
+          "updated_at": "06/12/2026"
+        },
         "6629c1c4-355f-42fd-8f59-42438b6198af": {
           "title": "Я обрел бессмертие в другом мире",
           "metric_tag": "ya_obrel_bessmertie_v_drugom_mire",
@@ -4318,16 +4328,6 @@
           "rank": 0,
           "tier_level": 1,
           "updated_at": "19/05/2026"
-        },
-        "4165d8d6-92a9-4355-b70e-533cbd24e53b": {
-          "title": "Перерождение: Повелитель мёртвых",
-          "metric_tag": "pererozhdenie_povelitel_mertvyh",
-          "month": "2026_12",
-          "votes": 0,
-          "monthly_searches": 0,
-          "rank": 0,
-          "tier_level": 1,
-          "updated_at": "18/10/2026"
         },
         "661547fe-5fcf-4d4d-86ca-4d26418f7ab9": {
           "title": "Игрок, который ест артефакты",
