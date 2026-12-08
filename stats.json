@@ -155,9 +155,9 @@
   ],
   "ambient_state": {
     "season": "winter",
-    "is_night": true,
-    "weather": "fireflies",
-    "weather_code": 3,
-    "updated_at": "2026-12-08T00:11:29+03:00"
+    "is_night": false,
+    "weather": "snow",
+    "weather_code": 71,
+    "updated_at": "2026-12-08T11:57:40+03:00"
   }
 }
