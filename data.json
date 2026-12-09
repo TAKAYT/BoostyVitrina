@@ -2986,7 +2986,7 @@
     "paid_posts_count": 0,
     "latest_range": "110-116 гл.",
     "week_range": "110-116 гл.",
-    "week_posts_count": 1,
+    "week_posts_count": 0,
     "week_post_image": "media_cache/covers/vtorzhenie_zverej_ya_vizhu_puti_evolyuci_17639cb9-fb9a-4cc9-93d1-.jpg",
     "week_post_link": "https://boosty.to/darktaka/posts/54d28f50-b82c-4ffc-97b3-1655d9cee9d5?utm_campaign=vtorzhenie_zverej_ya_vizhu_puti_evolyucii",
     "has_free": true,
@@ -16076,6 +16076,153 @@
     "monthly_searches": 0
   },
   {
+    "id": "5478096f-636a-40a4-8994-6f00b098d4c1",
+    "metric_tag": "ya_stal_zlodeem_v_novelle",
+    "utm_campaign": "ya_stal_zlodeem_v_novelle",
+    "vote_key": "v_5478096f636a40a489946f00b098d4c1",
+    "title": "Я стал злодеем в новелле",
+    "alt_titles": [
+      "В шкуре книжного злодея"
+    ],
+    "image": "media_cache/covers/ya_stal_zlodeem_v_novelle_5478096f-636a-40a4-8994-.jpg",
+    "remote_image": "https://images.boosty.to/image/309d9a9e-ca4d-4470-8185-ac1f38de4060",
+    "content_type": "manhua",
+    "is_frozen": false,
+    "is_romance": false,
+    "is_completed": false,
+    "hidden_tags": [],
+    "chapters": 91,
+    "internet_chapters": 91,
+    "free_chapters": 87,
+    "paid_chapters": 4,
+    "posts_count": 5,
+    "free_posts_count": 4,
+    "paid_posts_count": 1,
+    "latest_range": "88-91 гл.",
+    "week_range": "88-91 гл.",
+    "week_posts_count": 1,
+    "week_post_image": "media_cache/covers/ya_stal_zlodeem_v_novelle_5478096f-636a-40a4-8994-.jpg",
+    "week_post_link": "https://boosty.to/darktaka/posts/60e77a9b-31ce-4aa5-b1e5-ed33b6454017?utm_campaign=ya_stal_zlodeem_v_novelle",
+    "has_free": true,
+    "free_text": "1-87 гл. бесплатно",
+    "free_posts": [
+      {
+        "post_id": "ad70d517-5b80-4e74-a63e-c158f7247a45",
+        "title": "Я стал злодеем в новелле 1-36 гл.",
+        "range": "1-36 гл.",
+        "date": "02.05.2026",
+        "link": "https://boosty.to/darktaka/posts/ad70d517-5b80-4e74-a63e-c158f7247a45?utm_campaign=ya_stal_zlodeem_v_novelle"
+      },
+      {
+        "post_id": "2ca465df-d003-4992-b145-2054ece01b20",
+        "title": "Я стал злодеем в новелле 37-61 гл.",
+        "range": "37-61 гл.",
+        "date": "01.05.2026",
+        "link": "https://boosty.to/darktaka/posts/2ca465df-d003-4992-b145-2054ece01b20?utm_campaign=ya_stal_zlodeem_v_novelle"
+      },
+      {
+        "post_id": "890fabc1-f524-4962-8e29-36ca69e85fb3",
+        "title": "Я стал злодеем в новелле 62-76 гл.",
+        "range": "62-76 гл.",
+        "date": "05.08.2026",
+        "link": "https://boosty.to/darktaka/posts/890fabc1-f524-4962-8e29-36ca69e85fb3?utm_campaign=ya_stal_zlodeem_v_novelle"
+      },
+      {
+        "post_id": "1385fa64-f73f-43fd-8755-b77d00a0828e",
+        "title": "Я стал злодеем в новелле 77-87 гл.",
+        "range": "77-87 гл.",
+        "date": "27.09.2026",
+        "link": "https://boosty.to/darktaka/posts/1385fa64-f73f-43fd-8755-b77d00a0828e?utm_campaign=ya_stal_zlodeem_v_novelle"
+      }
+    ],
+    "all_posts": [
+      {
+        "post_id": "ad70d517-5b80-4e74-a63e-c158f7247a45",
+        "title": "Я стал злодеем в новелле 1-36 гл.",
+        "range": "1-36 гл.",
+        "start_ch": 1,
+        "end_ch": 36,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1777734480,
+        "date": "02.05.2026",
+        "image": "https://images.boosty.to/image/e37ab8d4-923b-4e0e-bfab-b9a03d37e6e5",
+        "link": "https://boosty.to/darktaka/posts/ad70d517-5b80-4e74-a63e-c158f7247a45?utm_campaign=ya_stal_zlodeem_v_novelle"
+      },
+      {
+        "post_id": "2ca465df-d003-4992-b145-2054ece01b20",
+        "title": "Я стал злодеем в новелле 37-61 гл.",
+        "range": "37-61 гл.",
+        "start_ch": 37,
+        "end_ch": 61,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1777668807,
+        "date": "01.05.2026",
+        "image": "https://images.boosty.to/image/36e52566-921c-43ef-bc98-43107b9eba11",
+        "link": "https://boosty.to/darktaka/posts/2ca465df-d003-4992-b145-2054ece01b20?utm_campaign=ya_stal_zlodeem_v_novelle"
+      },
+      {
+        "post_id": "890fabc1-f524-4962-8e29-36ca69e85fb3",
+        "title": "Я стал злодеем в новелле 62-76 гл.",
+        "range": "62-76 гл.",
+        "start_ch": 62,
+        "end_ch": 76,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1785890940,
+        "date": "05.08.2026",
+        "image": "https://images.boosty.to/image/71b98a9f-3abd-42c3-90c2-bbf402828180",
+        "link": "https://boosty.to/darktaka/posts/890fabc1-f524-4962-8e29-36ca69e85fb3?utm_campaign=ya_stal_zlodeem_v_novelle"
+      },
+      {
+        "post_id": "1385fa64-f73f-43fd-8755-b77d00a0828e",
+        "title": "Я стал злодеем в новелле 77-87 гл.",
+        "range": "77-87 гл.",
+        "start_ch": 77,
+        "end_ch": 87,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1790479094,
+        "date": "27.09.2026",
+        "image": "https://images.boosty.to/image/3a5bc8bf-fa23-4f8d-a162-98c0de4a5a65",
+        "link": "https://boosty.to/darktaka/posts/1385fa64-f73f-43fd-8755-b77d00a0828e?utm_campaign=ya_stal_zlodeem_v_novelle"
+      },
+      {
+        "post_id": "60e77a9b-31ce-4aa5-b1e5-ed33b6454017",
+        "title": "Я стал злодеем в новелле 88-91 гл.",
+        "range": "88-91 гл.",
+        "start_ch": 88,
+        "end_ch": 91,
+        "is_free": false,
+        "tier_level": 1,
+        "ts": 1796793793,
+        "date": "09.12.2026",
+        "image": "https://images.boosty.to/image/c325b7bc-56d6-4833-aad8-ab40c471d181",
+        "link": "https://boosty.to/darktaka/posts/60e77a9b-31ce-4aa5-b1e5-ed33b6454017?utm_campaign=ya_stal_zlodeem_v_novelle"
+      }
+    ],
+    "genres": [
+      "перерождение",
+      "апокалипсис",
+      "месть"
+    ],
+    "last_update": "09/12/2026",
+    "timestamp": 1796793793,
+    "created_ts": 1777662953,
+    "is_1_to_n": true,
+    "tier": "Базовый уровень 1 ур. 250 ₽",
+    "tier_level": 1,
+    "latest_post_id": "60e77a9b-31ce-4aa5-b1e5-ed33b6454017",
+    "latest_post_link": "https://boosty.to/darktaka/posts/60e77a9b-31ce-4aa5-b1e5-ed33b6454017?utm_campaign=ya_stal_zlodeem_v_novelle",
+    "free_post_id": "ad70d517-5b80-4e74-a63e-c158f7247a45",
+    "free_post_link": "https://boosty.to/darktaka/posts/ad70d517-5b80-4e74-a63e-c158f7247a45?utm_campaign=ya_stal_zlodeem_v_novelle",
+    "sub_link": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link&utm_campaign=ya_stal_zlodeem_v_novelle",
+    "link": "https://boosty.to/darktaka/bundle/5478096f-636a-40a4-8994-6f00b098d4c1?isFromShowcasePreview=true&view=feed&utm_campaign=ya_stal_zlodeem_v_novelle",
+    "votes": 0,
+    "monthly_searches": 0
+  },
+  {
     "id": "f3177ac6-fba1-4e15-b07f-cb39f309aab9",
     "metric_tag": "strazh_desyati_tysyach_mirov",
     "utm_campaign": "strazh_desyati_tysyach_mirov",
@@ -16615,139 +16762,6 @@
     "free_post_link": "https://boosty.to/darktaka/posts/9cea48e6-7687-4f8a-bd0e-a80f3d4baa5e?utm_campaign=moya_zhena_iz_dinastii_tan",
     "sub_link": "https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link&utm_campaign=moya_zhena_iz_dinastii_tan",
     "link": "https://boosty.to/darktaka/bundle/63460bb0-d165-45c2-982c-bea67b029a31?isFromShowcasePreview=true&view=feed&utm_campaign=moya_zhena_iz_dinastii_tan",
-    "votes": 0,
-    "monthly_searches": 0
-  },
-  {
-    "id": "5478096f-636a-40a4-8994-6f00b098d4c1",
-    "metric_tag": "ya_stal_zlodeem_v_novelle",
-    "utm_campaign": "ya_stal_zlodeem_v_novelle",
-    "vote_key": "v_5478096f636a40a489946f00b098d4c1",
-    "title": "Я стал злодеем в новелле",
-    "alt_titles": [
-      "В шкуре книжного злодея"
-    ],
-    "image": "media_cache/covers/ya_stal_zlodeem_v_novelle_5478096f-636a-40a4-8994-.jpg",
-    "remote_image": "https://images.boosty.to/image/309d9a9e-ca4d-4470-8185-ac1f38de4060",
-    "content_type": "manhua",
-    "is_frozen": false,
-    "is_romance": false,
-    "is_completed": false,
-    "hidden_tags": [],
-    "chapters": 87,
-    "internet_chapters": 87,
-    "free_chapters": 87,
-    "paid_chapters": 0,
-    "posts_count": 4,
-    "free_posts_count": 4,
-    "paid_posts_count": 0,
-    "latest_range": "77-87 гл.",
-    "week_range": "77-87 гл.",
-    "week_posts_count": 0,
-    "week_post_image": "media_cache/covers/ya_stal_zlodeem_v_novelle_5478096f-636a-40a4-8994-.jpg",
-    "week_post_link": "https://boosty.to/darktaka/posts/1385fa64-f73f-43fd-8755-b77d00a0828e?utm_campaign=ya_stal_zlodeem_v_novelle",
-    "has_free": true,
-    "free_text": "1-87 гл. бесплатно",
-    "free_posts": [
-      {
-        "post_id": "ad70d517-5b80-4e74-a63e-c158f7247a45",
-        "title": "Я стал злодеем в новелле 1-36 гл.",
-        "range": "1-36 гл.",
-        "date": "02.05.2026",
-        "link": "https://boosty.to/darktaka/posts/ad70d517-5b80-4e74-a63e-c158f7247a45?utm_campaign=ya_stal_zlodeem_v_novelle"
-      },
-      {
-        "post_id": "2ca465df-d003-4992-b145-2054ece01b20",
-        "title": "Я стал злодеем в новелле 37-61 гл.",
-        "range": "37-61 гл.",
-        "date": "01.05.2026",
-        "link": "https://boosty.to/darktaka/posts/2ca465df-d003-4992-b145-2054ece01b20?utm_campaign=ya_stal_zlodeem_v_novelle"
-      },
-      {
-        "post_id": "890fabc1-f524-4962-8e29-36ca69e85fb3",
-        "title": "Я стал злодеем в новелле 62-76 гл.",
-        "range": "62-76 гл.",
-        "date": "05.08.2026",
-        "link": "https://boosty.to/darktaka/posts/890fabc1-f524-4962-8e29-36ca69e85fb3?utm_campaign=ya_stal_zlodeem_v_novelle"
-      },
-      {
-        "post_id": "1385fa64-f73f-43fd-8755-b77d00a0828e",
-        "title": "Я стал злодеем в новелле 77-87 гл.",
-        "range": "77-87 гл.",
-        "date": "27.09.2026",
-        "link": "https://boosty.to/darktaka/posts/1385fa64-f73f-43fd-8755-b77d00a0828e?utm_campaign=ya_stal_zlodeem_v_novelle"
-      }
-    ],
-    "all_posts": [
-      {
-        "post_id": "ad70d517-5b80-4e74-a63e-c158f7247a45",
-        "title": "Я стал злодеем в новелле 1-36 гл.",
-        "range": "1-36 гл.",
-        "start_ch": 1,
-        "end_ch": 36,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1777734480,
-        "date": "02.05.2026",
-        "image": "https://images.boosty.to/image/e37ab8d4-923b-4e0e-bfab-b9a03d37e6e5",
-        "link": "https://boosty.to/darktaka/posts/ad70d517-5b80-4e74-a63e-c158f7247a45?utm_campaign=ya_stal_zlodeem_v_novelle"
-      },
-      {
-        "post_id": "2ca465df-d003-4992-b145-2054ece01b20",
-        "title": "Я стал злодеем в новелле 37-61 гл.",
-        "range": "37-61 гл.",
-        "start_ch": 37,
-        "end_ch": 61,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1777668807,
-        "date": "01.05.2026",
-        "image": "https://images.boosty.to/image/36e52566-921c-43ef-bc98-43107b9eba11",
-        "link": "https://boosty.to/darktaka/posts/2ca465df-d003-4992-b145-2054ece01b20?utm_campaign=ya_stal_zlodeem_v_novelle"
-      },
-      {
-        "post_id": "890fabc1-f524-4962-8e29-36ca69e85fb3",
-        "title": "Я стал злодеем в новелле 62-76 гл.",
-        "range": "62-76 гл.",
-        "start_ch": 62,
-        "end_ch": 76,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1785890940,
-        "date": "05.08.2026",
-        "image": "https://images.boosty.to/image/71b98a9f-3abd-42c3-90c2-bbf402828180",
-        "link": "https://boosty.to/darktaka/posts/890fabc1-f524-4962-8e29-36ca69e85fb3?utm_campaign=ya_stal_zlodeem_v_novelle"
-      },
-      {
-        "post_id": "1385fa64-f73f-43fd-8755-b77d00a0828e",
-        "title": "Я стал злодеем в новелле 77-87 гл.",
-        "range": "77-87 гл.",
-        "start_ch": 77,
-        "end_ch": 87,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1790479094,
-        "date": "27.09.2026",
-        "image": "https://images.boosty.to/image/3a5bc8bf-fa23-4f8d-a162-98c0de4a5a65",
-        "link": "https://boosty.to/darktaka/posts/1385fa64-f73f-43fd-8755-b77d00a0828e?utm_campaign=ya_stal_zlodeem_v_novelle"
-      }
-    ],
-    "genres": [
-      "перерождение",
-      "месть"
-    ],
-    "last_update": "27/09/2026",
-    "timestamp": 1790479094,
-    "created_ts": 1777662953,
-    "is_1_to_n": true,
-    "tier": "Базовый уровень 1 ур. 250 ₽",
-    "tier_level": 1,
-    "latest_post_id": "1385fa64-f73f-43fd-8755-b77d00a0828e",
-    "latest_post_link": "https://boosty.to/darktaka/posts/1385fa64-f73f-43fd-8755-b77d00a0828e?utm_campaign=ya_stal_zlodeem_v_novelle",
-    "free_post_id": "ad70d517-5b80-4e74-a63e-c158f7247a45",
-    "free_post_link": "https://boosty.to/darktaka/posts/ad70d517-5b80-4e74-a63e-c158f7247a45?utm_campaign=ya_stal_zlodeem_v_novelle",
-    "sub_link": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link&utm_campaign=ya_stal_zlodeem_v_novelle",
-    "link": "https://boosty.to/darktaka/bundle/5478096f-636a-40a4-8994-6f00b098d4c1?isFromShowcasePreview=true&view=feed&utm_campaign=ya_stal_zlodeem_v_novelle",
     "votes": 0,
     "monthly_searches": 0
   },

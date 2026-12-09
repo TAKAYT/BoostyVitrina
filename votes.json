@@ -1,6 +1,6 @@
 {
   "month": "2026_12",
-  "updated_at": "2026-12-08T22:46:42Z",
+  "updated_at": "2026-12-09T08:25:32Z",
   "namespace": "takayt_vitrina_2026_12",
   "total_votes_cast": 0,
   "total_monthly_searches": 0,
@@ -1395,6 +1395,16 @@
       "tier_level": 1,
       "updated_at": "28/09/2026"
     },
+    "5478096f-636a-40a4-8994-6f00b098d4c1": {
+      "title": "Я стал злодеем в новелле",
+      "metric_tag": "ya_stal_zlodeem_v_novelle",
+      "month": "2026_12",
+      "votes": 0,
+      "monthly_searches": 0,
+      "rank": 0,
+      "tier_level": 1,
+      "updated_at": "09/12/2026"
+    },
     "f3177ac6-fba1-4e15-b07f-cb39f309aab9": {
       "title": "Страж Десяти Тысяч миров",
       "metric_tag": "strazh_desyati_tysyach_mirov",
@@ -1414,16 +1424,6 @@
       "rank": 0,
       "tier_level": 2,
       "updated_at": "29/11/2026"
-    },
-    "5478096f-636a-40a4-8994-6f00b098d4c1": {
-      "title": "Я стал злодеем в новелле",
-      "metric_tag": "ya_stal_zlodeem_v_novelle",
-      "month": "2026_12",
-      "votes": 0,
-      "monthly_searches": 0,
-      "rank": 0,
-      "tier_level": 1,
-      "updated_at": "27/09/2026"
     },
     "cd0f2366-b5a9-4d25-9e2c-160a351fe6a4": {
       "title": "Я не злодей",
@@ -3355,7 +3355,7 @@
       }
     },
     "2026_12": {
-      "updated_at": "2026-12-08T22:46:42Z",
+      "updated_at": "2026-12-09T08:25:32Z",
       "total_votes_cast": 0,
       "total_monthly_searches": 0,
       "items": {
@@ -4749,6 +4749,16 @@
           "tier_level": 1,
           "updated_at": "28/09/2026"
         },
+        "5478096f-636a-40a4-8994-6f00b098d4c1": {
+          "title": "Я стал злодеем в новелле",
+          "metric_tag": "ya_stal_zlodeem_v_novelle",
+          "month": "2026_12",
+          "votes": 0,
+          "monthly_searches": 0,
+          "rank": 0,
+          "tier_level": 1,
+          "updated_at": "09/12/2026"
+        },
         "f3177ac6-fba1-4e15-b07f-cb39f309aab9": {
           "title": "Страж Десяти Тысяч миров",
           "metric_tag": "strazh_desyati_tysyach_mirov",
@@ -4768,16 +4778,6 @@
           "rank": 0,
           "tier_level": 2,
           "updated_at": "29/11/2026"
-        },
-        "5478096f-636a-40a4-8994-6f00b098d4c1": {
-          "title": "Я стал злодеем в новелле",
-          "metric_tag": "ya_stal_zlodeem_v_novelle",
-          "month": "2026_12",
-          "votes": 0,
-          "monthly_searches": 0,
-          "rank": 0,
-          "tier_level": 1,
-          "updated_at": "27/09/2026"
         },
         "cd0f2366-b5a9-4d25-9e2c-160a351fe6a4": {
           "title": "Я не злодей",

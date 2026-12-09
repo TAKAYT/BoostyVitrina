@@ -1,11 +1,11 @@
 {
   "avatar": "https://images.boosty.to/user/9985474/avatar?change_time=1793782238",
   "subscribers": 1451,
-  "posts": 725,
+  "posts": 726,
   "total_free_chapters": 6192,
-  "total_paid_chapters": 3462,
-  "total_voiced_chapters": 9654,
-  "total_internet_chapters": 11979,
+  "total_paid_chapters": 3466,
+  "total_voiced_chapters": 9658,
+  "total_internet_chapters": 11983,
   "tiers": [
     {
       "id": "3988840",
@@ -155,9 +155,9 @@
   ],
   "ambient_state": {
     "season": "winter",
-    "is_night": true,
-    "weather": "fireflies",
-    "weather_code": 2,
-    "updated_at": "2026-12-09T01:46:38+03:00"
+    "is_night": false,
+    "weather": "clear",
+    "weather_code": 3,
+    "updated_at": "2026-12-09T11:25:29+03:00"
   }
 }
