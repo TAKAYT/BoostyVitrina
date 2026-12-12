@@ -16089,6 +16089,205 @@
     "monthly_searches": 0
   },
   {
+    "id": "f3177ac6-fba1-4e15-b07f-cb39f309aab9",
+    "metric_tag": "strazh_desyati_tysyach_mirov",
+    "utm_campaign": "strazh_desyati_tysyach_mirov",
+    "vote_key": "v_f3177ac6fba14e15b07fcb39f309aab9",
+    "title": "Страж Десяти Тысяч миров",
+    "alt_titles": [
+      "Хранитель Мириады Миров"
+    ],
+    "image": "media_cache/covers/strazh_desyati_tysyach_mirov_f3177ac6-fba1-4e15-b07f-.jpg",
+    "remote_image": "https://images.boosty.to/image/cbd7454c-b9f9-412f-9e10-4b0462b1bc28",
+    "content_type": "manhua",
+    "is_frozen": false,
+    "is_romance": false,
+    "is_completed": false,
+    "hidden_tags": [],
+    "chapters": 150,
+    "internet_chapters": 150,
+    "free_chapters": 130,
+    "paid_chapters": 20,
+    "posts_count": 8,
+    "free_posts_count": 6,
+    "paid_posts_count": 2,
+    "latest_range": "140-150 гл.",
+    "week_range": "131-150 гл.",
+    "week_posts_count": 2,
+    "week_post_image": "media_cache/covers/strazh_desyati_tysyach_mirov_f3177ac6-fba1-4e15-b07f-.jpg",
+    "week_post_link": "https://boosty.to/darktaka/posts/db11a8ec-eaae-4535-8426-1e8baec5f5a5?utm_campaign=strazh_desyati_tysyach_mirov",
+    "has_free": true,
+    "free_text": "1-130 гл. бесплатно",
+    "free_posts": [
+      {
+        "post_id": "77a1e82d-6ebe-46b9-b00e-b3bba441fda4",
+        "title": "Страж Десяти Тысяч миров 1-14 гл.",
+        "range": "1-14 гл.",
+        "date": "17.01.2025",
+        "link": "https://boosty.to/darktaka/posts/77a1e82d-6ebe-46b9-b00e-b3bba441fda4?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "284e9ca6-234b-4caa-8f77-ea9b1038fefe",
+        "title": "Страж Десяти Тысяч миров 15-49 гл.",
+        "range": "15-49 гл.",
+        "date": "18.05.2026",
+        "link": "https://boosty.to/darktaka/posts/284e9ca6-234b-4caa-8f77-ea9b1038fefe?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "4fc3ff10-b053-4f13-a916-c36b580ab268",
+        "title": "Страж Десяти Тысяч миров 50-72 гл.",
+        "range": "50-72 гл.",
+        "date": "08.08.2025",
+        "link": "https://boosty.to/darktaka/posts/4fc3ff10-b053-4f13-a916-c36b580ab268?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "f1c331f5-b5a0-4170-b6f8-4ea0da855bbf",
+        "title": "Страж Десяти Тысяч миров 73-120 гл.",
+        "range": "73-120 гл.",
+        "date": "18.05.2026",
+        "link": "https://boosty.to/darktaka/posts/f1c331f5-b5a0-4170-b6f8-4ea0da855bbf?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "144e3b71-9b33-4910-9796-2d8123d97513",
+        "title": "Страж Десяти Тысяч миров 121-122 гл.",
+        "range": "121-122 гл.",
+        "date": "03.09.2026",
+        "link": "https://boosty.to/darktaka/posts/144e3b71-9b33-4910-9796-2d8123d97513?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "e00c5a0d-2a54-4016-97ce-fbc983d0f5b1",
+        "title": "Страж Десяти Тысяч миров 123-130 гл.",
+        "range": "123-130 гл.",
+        "date": "14.10.2026",
+        "link": "https://boosty.to/darktaka/posts/e00c5a0d-2a54-4016-97ce-fbc983d0f5b1?utm_campaign=strazh_desyati_tysyach_mirov"
+      }
+    ],
+    "all_posts": [
+      {
+        "post_id": "77a1e82d-6ebe-46b9-b00e-b3bba441fda4",
+        "title": "Страж Десяти Тысяч миров 1-14 гл.",
+        "range": "1-14 гл.",
+        "start_ch": 1,
+        "end_ch": 14,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1737093139,
+        "date": "17.01.2025",
+        "image": "https://images.boosty.to/image/64a703bf-a0de-4026-b907-06929b237ee0",
+        "link": "https://boosty.to/darktaka/posts/77a1e82d-6ebe-46b9-b00e-b3bba441fda4?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "284e9ca6-234b-4caa-8f77-ea9b1038fefe",
+        "title": "Страж Десяти Тысяч миров 15-49 гл.",
+        "range": "15-49 гл.",
+        "start_ch": 15,
+        "end_ch": 49,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1779076800,
+        "date": "18.05.2026",
+        "image": "https://images.boosty.to/image/fe5c398a-15e7-4f4f-9286-081871bcb63d",
+        "link": "https://boosty.to/darktaka/posts/284e9ca6-234b-4caa-8f77-ea9b1038fefe?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "4fc3ff10-b053-4f13-a916-c36b580ab268",
+        "title": "Страж Десяти Тысяч миров 50-72 гл.",
+        "range": "50-72 гл.",
+        "start_ch": 50,
+        "end_ch": 72,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1754639694,
+        "date": "08.08.2025",
+        "image": "https://images.boosty.to/image/bb325aa1-4b7b-4c3c-939c-4d426f4a484f",
+        "link": "https://boosty.to/darktaka/posts/4fc3ff10-b053-4f13-a916-c36b580ab268?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "f1c331f5-b5a0-4170-b6f8-4ea0da855bbf",
+        "title": "Страж Десяти Тысяч миров 73-120 гл.",
+        "range": "73-120 гл.",
+        "start_ch": 73,
+        "end_ch": 120,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1779076860,
+        "date": "18.05.2026",
+        "image": "https://images.boosty.to/image/9627915f-2988-4f05-ac7a-f14a96c10a13",
+        "link": "https://boosty.to/darktaka/posts/f1c331f5-b5a0-4170-b6f8-4ea0da855bbf?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "144e3b71-9b33-4910-9796-2d8123d97513",
+        "title": "Страж Десяти Тысяч миров 121-122 гл.",
+        "range": "121-122 гл.",
+        "start_ch": 121,
+        "end_ch": 122,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1788433536,
+        "date": "03.09.2026",
+        "image": "https://images.boosty.to/image/6c9a9f00-270d-41d9-8871-46513b0bb940",
+        "link": "https://boosty.to/darktaka/posts/144e3b71-9b33-4910-9796-2d8123d97513?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "e00c5a0d-2a54-4016-97ce-fbc983d0f5b1",
+        "title": "Страж Десяти Тысяч миров 123-130 гл.",
+        "range": "123-130 гл.",
+        "start_ch": 123,
+        "end_ch": 130,
+        "is_free": true,
+        "tier_level": 1,
+        "ts": 1791936431,
+        "date": "14.10.2026",
+        "image": "https://images.boosty.to/image/8b26c8d2-ee84-4155-8f5b-d88a6ab6e344",
+        "link": "https://boosty.to/darktaka/posts/e00c5a0d-2a54-4016-97ce-fbc983d0f5b1?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "49fead8a-95f7-4ee2-aed4-fef77a6fdd07",
+        "title": "Страж Десяти Тысяч миров 131-139 гл.",
+        "range": "131-139 гл.",
+        "start_ch": 131,
+        "end_ch": 139,
+        "is_free": false,
+        "tier_level": 1,
+        "ts": 1796636825,
+        "date": "07.12.2026",
+        "image": "https://images.boosty.to/image/53495123-5023-41eb-b846-5e5b299cc6ed",
+        "link": "https://boosty.to/darktaka/posts/49fead8a-95f7-4ee2-aed4-fef77a6fdd07?utm_campaign=strazh_desyati_tysyach_mirov"
+      },
+      {
+        "post_id": "db11a8ec-eaae-4535-8426-1e8baec5f5a5",
+        "title": "Страж Десяти Тысяч миров 140-150 гл.",
+        "range": "140-150 гл.",
+        "start_ch": 140,
+        "end_ch": 150,
+        "is_free": false,
+        "tier_level": 1,
+        "ts": 1796992373,
+        "date": "11.12.2026",
+        "image": "https://images.boosty.to/image/3c9708a4-9ccc-4afe-b406-be94d8403cc2",
+        "link": "https://boosty.to/darktaka/posts/db11a8ec-eaae-4535-8426-1e8baec5f5a5?utm_campaign=strazh_desyati_tysyach_mirov"
+      }
+    ],
+    "genres": [
+      "имба",
+      "подземелья"
+    ],
+    "last_update": "11/12/2026",
+    "timestamp": 1796992373,
+    "created_ts": 1737093139,
+    "is_1_to_n": true,
+    "tier": "Базовый уровень 1 ур. 250 ₽",
+    "tier_level": 1,
+    "latest_post_id": "db11a8ec-eaae-4535-8426-1e8baec5f5a5",
+    "latest_post_link": "https://boosty.to/darktaka/posts/db11a8ec-eaae-4535-8426-1e8baec5f5a5?utm_campaign=strazh_desyati_tysyach_mirov",
+    "free_post_id": "77a1e82d-6ebe-46b9-b00e-b3bba441fda4",
+    "free_post_link": "https://boosty.to/darktaka/posts/77a1e82d-6ebe-46b9-b00e-b3bba441fda4?utm_campaign=strazh_desyati_tysyach_mirov",
+    "sub_link": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link&utm_campaign=strazh_desyati_tysyach_mirov",
+    "link": "https://boosty.to/darktaka/bundle/f3177ac6-fba1-4e15-b07f-cb39f309aab9?isFromShowcasePreview=true&view=feed&utm_campaign=strazh_desyati_tysyach_mirov",
+    "votes": 0,
+    "monthly_searches": 0
+  },
+  {
     "id": "5478096f-636a-40a4-8994-6f00b098d4c1",
     "metric_tag": "ya_stal_zlodeem_v_novelle",
     "utm_campaign": "ya_stal_zlodeem_v_novelle",
@@ -16245,192 +16444,6 @@
     "free_post_link": "https://boosty.to/darktaka/posts/ad70d517-5b80-4e74-a63e-c158f7247a45?utm_campaign=ya_stal_zlodeem_v_novelle",
     "sub_link": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link&utm_campaign=ya_stal_zlodeem_v_novelle",
     "link": "https://boosty.to/darktaka/bundle/5478096f-636a-40a4-8994-6f00b098d4c1?isFromShowcasePreview=true&view=feed&utm_campaign=ya_stal_zlodeem_v_novelle",
-    "votes": 0,
-    "monthly_searches": 0
-  },
-  {
-    "id": "f3177ac6-fba1-4e15-b07f-cb39f309aab9",
-    "metric_tag": "strazh_desyati_tysyach_mirov",
-    "utm_campaign": "strazh_desyati_tysyach_mirov",
-    "vote_key": "v_f3177ac6fba14e15b07fcb39f309aab9",
-    "title": "Страж Десяти Тысяч миров",
-    "alt_titles": [
-      "Хранитель Мириады Миров"
-    ],
-    "image": "media_cache/covers/strazh_desyati_tysyach_mirov_f3177ac6-fba1-4e15-b07f-.jpg",
-    "remote_image": "https://images.boosty.to/image/cbd7454c-b9f9-412f-9e10-4b0462b1bc28",
-    "content_type": "manhua",
-    "is_frozen": false,
-    "is_romance": false,
-    "is_completed": false,
-    "hidden_tags": [],
-    "chapters": 139,
-    "internet_chapters": 139,
-    "free_chapters": 130,
-    "paid_chapters": 9,
-    "posts_count": 7,
-    "free_posts_count": 6,
-    "paid_posts_count": 1,
-    "latest_range": "131-139 гл.",
-    "week_range": "131-139 гл.",
-    "week_posts_count": 1,
-    "week_post_image": "media_cache/covers/strazh_desyati_tysyach_mirov_f3177ac6-fba1-4e15-b07f-.jpg",
-    "week_post_link": "https://boosty.to/darktaka/posts/49fead8a-95f7-4ee2-aed4-fef77a6fdd07?utm_campaign=strazh_desyati_tysyach_mirov",
-    "has_free": true,
-    "free_text": "1-130 гл. бесплатно",
-    "free_posts": [
-      {
-        "post_id": "77a1e82d-6ebe-46b9-b00e-b3bba441fda4",
-        "title": "Страж Десяти Тысяч миров 1-14 гл.",
-        "range": "1-14 гл.",
-        "date": "17.01.2025",
-        "link": "https://boosty.to/darktaka/posts/77a1e82d-6ebe-46b9-b00e-b3bba441fda4?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "284e9ca6-234b-4caa-8f77-ea9b1038fefe",
-        "title": "Страж Десяти Тысяч миров 15-49 гл.",
-        "range": "15-49 гл.",
-        "date": "18.05.2026",
-        "link": "https://boosty.to/darktaka/posts/284e9ca6-234b-4caa-8f77-ea9b1038fefe?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "4fc3ff10-b053-4f13-a916-c36b580ab268",
-        "title": "Страж Десяти Тысяч миров 50-72 гл.",
-        "range": "50-72 гл.",
-        "date": "08.08.2025",
-        "link": "https://boosty.to/darktaka/posts/4fc3ff10-b053-4f13-a916-c36b580ab268?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "f1c331f5-b5a0-4170-b6f8-4ea0da855bbf",
-        "title": "Страж Десяти Тысяч миров 73-120 гл.",
-        "range": "73-120 гл.",
-        "date": "18.05.2026",
-        "link": "https://boosty.to/darktaka/posts/f1c331f5-b5a0-4170-b6f8-4ea0da855bbf?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "144e3b71-9b33-4910-9796-2d8123d97513",
-        "title": "Страж Десяти Тысяч миров 121-122 гл.",
-        "range": "121-122 гл.",
-        "date": "03.09.2026",
-        "link": "https://boosty.to/darktaka/posts/144e3b71-9b33-4910-9796-2d8123d97513?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "e00c5a0d-2a54-4016-97ce-fbc983d0f5b1",
-        "title": "Страж Десяти Тысяч миров 123-130 гл.",
-        "range": "123-130 гл.",
-        "date": "14.10.2026",
-        "link": "https://boosty.to/darktaka/posts/e00c5a0d-2a54-4016-97ce-fbc983d0f5b1?utm_campaign=strazh_desyati_tysyach_mirov"
-      }
-    ],
-    "all_posts": [
-      {
-        "post_id": "77a1e82d-6ebe-46b9-b00e-b3bba441fda4",
-        "title": "Страж Десяти Тысяч миров 1-14 гл.",
-        "range": "1-14 гл.",
-        "start_ch": 1,
-        "end_ch": 14,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1737093139,
-        "date": "17.01.2025",
-        "image": "https://images.boosty.to/image/64a703bf-a0de-4026-b907-06929b237ee0",
-        "link": "https://boosty.to/darktaka/posts/77a1e82d-6ebe-46b9-b00e-b3bba441fda4?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "284e9ca6-234b-4caa-8f77-ea9b1038fefe",
-        "title": "Страж Десяти Тысяч миров 15-49 гл.",
-        "range": "15-49 гл.",
-        "start_ch": 15,
-        "end_ch": 49,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1779076800,
-        "date": "18.05.2026",
-        "image": "https://images.boosty.to/image/fe5c398a-15e7-4f4f-9286-081871bcb63d",
-        "link": "https://boosty.to/darktaka/posts/284e9ca6-234b-4caa-8f77-ea9b1038fefe?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "4fc3ff10-b053-4f13-a916-c36b580ab268",
-        "title": "Страж Десяти Тысяч миров 50-72 гл.",
-        "range": "50-72 гл.",
-        "start_ch": 50,
-        "end_ch": 72,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1754639694,
-        "date": "08.08.2025",
-        "image": "https://images.boosty.to/image/bb325aa1-4b7b-4c3c-939c-4d426f4a484f",
-        "link": "https://boosty.to/darktaka/posts/4fc3ff10-b053-4f13-a916-c36b580ab268?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "f1c331f5-b5a0-4170-b6f8-4ea0da855bbf",
-        "title": "Страж Десяти Тысяч миров 73-120 гл.",
-        "range": "73-120 гл.",
-        "start_ch": 73,
-        "end_ch": 120,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1779076860,
-        "date": "18.05.2026",
-        "image": "https://images.boosty.to/image/9627915f-2988-4f05-ac7a-f14a96c10a13",
-        "link": "https://boosty.to/darktaka/posts/f1c331f5-b5a0-4170-b6f8-4ea0da855bbf?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "144e3b71-9b33-4910-9796-2d8123d97513",
-        "title": "Страж Десяти Тысяч миров 121-122 гл.",
-        "range": "121-122 гл.",
-        "start_ch": 121,
-        "end_ch": 122,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1788433536,
-        "date": "03.09.2026",
-        "image": "https://images.boosty.to/image/6c9a9f00-270d-41d9-8871-46513b0bb940",
-        "link": "https://boosty.to/darktaka/posts/144e3b71-9b33-4910-9796-2d8123d97513?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "e00c5a0d-2a54-4016-97ce-fbc983d0f5b1",
-        "title": "Страж Десяти Тысяч миров 123-130 гл.",
-        "range": "123-130 гл.",
-        "start_ch": 123,
-        "end_ch": 130,
-        "is_free": true,
-        "tier_level": 1,
-        "ts": 1791936431,
-        "date": "14.10.2026",
-        "image": "https://images.boosty.to/image/8b26c8d2-ee84-4155-8f5b-d88a6ab6e344",
-        "link": "https://boosty.to/darktaka/posts/e00c5a0d-2a54-4016-97ce-fbc983d0f5b1?utm_campaign=strazh_desyati_tysyach_mirov"
-      },
-      {
-        "post_id": "49fead8a-95f7-4ee2-aed4-fef77a6fdd07",
-        "title": "Страж Десяти Тысяч миров 131-139 гл.",
-        "range": "131-139 гл.",
-        "start_ch": 131,
-        "end_ch": 139,
-        "is_free": false,
-        "tier_level": 1,
-        "ts": 1796636825,
-        "date": "07.12.2026",
-        "image": "https://images.boosty.to/image/53495123-5023-41eb-b846-5e5b299cc6ed",
-        "link": "https://boosty.to/darktaka/posts/49fead8a-95f7-4ee2-aed4-fef77a6fdd07?utm_campaign=strazh_desyati_tysyach_mirov"
-      }
-    ],
-    "genres": [
-      "имба",
-      "подземелья"
-    ],
-    "last_update": "07/12/2026",
-    "timestamp": 1796636825,
-    "created_ts": 1737093139,
-    "is_1_to_n": true,
-    "tier": "Базовый уровень 1 ур. 250 ₽",
-    "tier_level": 1,
-    "latest_post_id": "49fead8a-95f7-4ee2-aed4-fef77a6fdd07",
-    "latest_post_link": "https://boosty.to/darktaka/posts/49fead8a-95f7-4ee2-aed4-fef77a6fdd07?utm_campaign=strazh_desyati_tysyach_mirov",
-    "free_post_id": "77a1e82d-6ebe-46b9-b00e-b3bba441fda4",
-    "free_post_link": "https://boosty.to/darktaka/posts/77a1e82d-6ebe-46b9-b00e-b3bba441fda4?utm_campaign=strazh_desyati_tysyach_mirov",
-    "sub_link": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link&utm_campaign=strazh_desyati_tysyach_mirov",
-    "link": "https://boosty.to/darktaka/bundle/f3177ac6-fba1-4e15-b07f-cb39f309aab9?isFromShowcasePreview=true&view=feed&utm_campaign=strazh_desyati_tysyach_mirov",
     "votes": 0,
     "monthly_searches": 0
   },
