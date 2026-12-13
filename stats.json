@@ -1,11 +1,11 @@
 {
   "avatar": "https://images.boosty.to/user/9985474/avatar?change_time=1793782238",
   "subscribers": 1456,
-  "posts": 729,
+  "posts": 730,
   "total_free_chapters": 6192,
-  "total_paid_chapters": 3488,
-  "total_voiced_chapters": 9680,
-  "total_internet_chapters": 12005,
+  "total_paid_chapters": 3492,
+  "total_voiced_chapters": 9684,
+  "total_internet_chapters": 12009,
   "tiers": [
     {
       "id": "3988840",
@@ -81,14 +81,6 @@
       "full_text": "На канале вышел годный тайтл, очень свежая годная манхва про некроманта. выпускаю также на три дня так как это манхва (западный комикс), Накидайте актива! всем приятного просмотра 1-45 Главы.\n\nСсылка на видео: https://youtu.be/zDT4CgoW6Kc",
       "image": "media_cache/tg_1971.jpg",
       "link": "https://t.me/PoteranSusheter/1971"
-    },
-    {
-      "id": "1970",
-      "date": "05.12.2026",
-      "short_text": "На канале ТАКА вышел свежий выпуск, который точно стоит оценить. Это история о призывателе, слившемся с тёмным зверем: герой по...",
-      "full_text": "На канале ТАКА вышел свежий выпуск, который точно стоит оценить. Это история о призывателе, слившемся с тёмным зверем: герой получает опасную силу, масштабов которой сам до конца не осознаёт. В ролике собраны главы с 1 по 22 - бодрое начало, которое быстро затягивает.\n\nСсылка на видео: https://youtu.be/cky8iULjOVE",
-      "image": "media_cache/tg_1970.jpg",
-      "link": "https://t.me/PoteranSusheter/1970"
     }
   ],
   "yt_videos": [
@@ -131,9 +123,9 @@
   ],
   "ambient_state": {
     "season": "winter",
-    "is_night": true,
-    "weather": "fireflies",
-    "weather_code": 3,
-    "updated_at": "2026-12-13T02:32:44+03:00"
+    "is_night": false,
+    "weather": "clear",
+    "weather_code": 2,
+    "updated_at": "2026-12-13T13:42:35+03:00"
   }
 }
