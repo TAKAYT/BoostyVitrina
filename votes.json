@@ -1,6 +1,6 @@
 {
   "month": "2026_12",
-  "updated_at": "2026-12-14T02:53:15Z",
+  "updated_at": "2026-12-14T20:14:07Z",
   "namespace": "takayt_vitrina_2026_12",
   "total_votes_cast": 0,
   "total_monthly_searches": 0,
@@ -133,7 +133,7 @@
       "monthly_searches": 0,
       "rank": 0,
       "tier_level": 1,
-      "updated_at": "23/09/2026"
+      "updated_at": "14/12/2026"
     },
     "1573748b-da18-4f01-bd01-cad02b7701d8": {
       "title": "Злой алхимик не может справиться со своим экспериментом",
@@ -385,6 +385,16 @@
       "tier_level": 1,
       "updated_at": "13/10/2026"
     },
+    "8575b244-900c-442f-98fb-02f99f7503af": {
+      "title": "Битва тысячи рас: Страж, оставшийся в тылу",
+      "metric_tag": "bitva_tysyachi_ras_strazh_ostavshijsya_v_tylu",
+      "month": "2026_12",
+      "votes": 0,
+      "monthly_searches": 0,
+      "rank": 0,
+      "tier_level": 2,
+      "updated_at": "14/12/2026"
+    },
     "ccdf271d-eb5e-420e-b0ac-452fe70aa476": {
       "title": "Всемирный ужас: я открыл рынок читов",
       "metric_tag": "vsemirnyj_uzhas_ya_otkryl_rynok_chitov",
@@ -444,16 +454,6 @@
       "rank": 0,
       "tier_level": 2,
       "updated_at": "12/11/2026"
-    },
-    "8575b244-900c-442f-98fb-02f99f7503af": {
-      "title": "Битва тысячи рас: Страж, оставшийся в тылу",
-      "metric_tag": "bitva_tysyachi_ras_strazh_ostavshijsya_v_tylu",
-      "month": "2026_12",
-      "votes": 0,
-      "monthly_searches": 0,
-      "rank": 0,
-      "tier_level": 1,
-      "updated_at": "03/05/2026"
     },
     "36fedd64-9952-482c-b44b-982c03eeb332": {
       "title": "Я убил бога с помощью мифического таланта",
@@ -3355,7 +3355,7 @@
       }
     },
     "2026_12": {
-      "updated_at": "2026-12-14T02:53:15Z",
+      "updated_at": "2026-12-14T20:14:07Z",
       "total_votes_cast": 0,
       "total_monthly_searches": 0,
       "items": {
@@ -3487,7 +3487,7 @@
           "monthly_searches": 0,
           "rank": 0,
           "tier_level": 1,
-          "updated_at": "23/09/2026"
+          "updated_at": "14/12/2026"
         },
         "1573748b-da18-4f01-bd01-cad02b7701d8": {
           "title": "Злой алхимик не может справиться со своим экспериментом",
@@ -3739,6 +3739,16 @@
           "tier_level": 1,
           "updated_at": "13/10/2026"
         },
+        "8575b244-900c-442f-98fb-02f99f7503af": {
+          "title": "Битва тысячи рас: Страж, оставшийся в тылу",
+          "metric_tag": "bitva_tysyachi_ras_strazh_ostavshijsya_v_tylu",
+          "month": "2026_12",
+          "votes": 0,
+          "monthly_searches": 0,
+          "rank": 0,
+          "tier_level": 2,
+          "updated_at": "14/12/2026"
+        },
         "ccdf271d-eb5e-420e-b0ac-452fe70aa476": {
           "title": "Всемирный ужас: я открыл рынок читов",
           "metric_tag": "vsemirnyj_uzhas_ya_otkryl_rynok_chitov",
@@ -3798,16 +3808,6 @@
           "rank": 0,
           "tier_level": 2,
           "updated_at": "12/11/2026"
-        },
-        "8575b244-900c-442f-98fb-02f99f7503af": {
-          "title": "Битва тысячи рас: Страж, оставшийся в тылу",
-          "metric_tag": "bitva_tysyachi_ras_strazh_ostavshijsya_v_tylu",
-          "month": "2026_12",
-          "votes": 0,
-          "monthly_searches": 0,
-          "rank": 0,
-          "tier_level": 1,
-          "updated_at": "03/05/2026"
         },
         "36fedd64-9952-482c-b44b-982c03eeb332": {
           "title": "Я убил бога с помощью мифического таланта",
