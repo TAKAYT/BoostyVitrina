@@ -1,6 +1,6 @@
 {
   "month": "2026_12",
-  "updated_at": "2026-12-14T20:14:07Z",
+  "updated_at": "2026-12-15T17:31:47Z",
   "namespace": "takayt_vitrina_2026_12",
   "total_votes_cast": 0,
   "total_monthly_searches": 0,
@@ -373,7 +373,7 @@
       "monthly_searches": 0,
       "rank": 0,
       "tier_level": 2,
-      "updated_at": "12/11/2026"
+      "updated_at": "15/12/2026"
     },
     "db96eeb3-ab68-4f1e-b0e2-cad8a91a3933": {
       "title": "Мастер Синтеза начинает с Армией Нежити",
@@ -1395,16 +1395,6 @@
       "tier_level": 1,
       "updated_at": "28/09/2026"
     },
-    "f3177ac6-fba1-4e15-b07f-cb39f309aab9": {
-      "title": "Страж Десяти Тысяч миров",
-      "metric_tag": "strazh_desyati_tysyach_mirov",
-      "month": "2026_12",
-      "votes": 0,
-      "monthly_searches": 0,
-      "rank": 0,
-      "tier_level": 1,
-      "updated_at": "11/12/2026"
-    },
     "5478096f-636a-40a4-8994-6f00b098d4c1": {
       "title": "Я стал злодеем в новелле",
       "metric_tag": "ya_stal_zlodeem_v_novelle",
@@ -1414,6 +1404,16 @@
       "rank": 0,
       "tier_level": 1,
       "updated_at": "10/12/2026"
+    },
+    "f3177ac6-fba1-4e15-b07f-cb39f309aab9": {
+      "title": "Страж Десяти Тысяч миров",
+      "metric_tag": "strazh_desyati_tysyach_mirov",
+      "month": "2026_12",
+      "votes": 0,
+      "monthly_searches": 0,
+      "rank": 0,
+      "tier_level": 1,
+      "updated_at": "11/12/2026"
     },
     "63460bb0-d165-45c2-982c-bea67b029a31": {
       "title": "Моя жена из династии Тан",
@@ -3355,7 +3355,7 @@
       }
     },
     "2026_12": {
-      "updated_at": "2026-12-14T20:14:07Z",
+      "updated_at": "2026-12-15T17:31:47Z",
       "total_votes_cast": 0,
       "total_monthly_searches": 0,
       "items": {
@@ -3727,7 +3727,7 @@
           "monthly_searches": 0,
           "rank": 0,
           "tier_level": 2,
-          "updated_at": "12/11/2026"
+          "updated_at": "15/12/2026"
         },
         "db96eeb3-ab68-4f1e-b0e2-cad8a91a3933": {
           "title": "Мастер Синтеза начинает с Армией Нежити",
@@ -4749,16 +4749,6 @@
           "tier_level": 1,
           "updated_at": "28/09/2026"
         },
-        "f3177ac6-fba1-4e15-b07f-cb39f309aab9": {
-          "title": "Страж Десяти Тысяч миров",
-          "metric_tag": "strazh_desyati_tysyach_mirov",
-          "month": "2026_12",
-          "votes": 0,
-          "monthly_searches": 0,
-          "rank": 0,
-          "tier_level": 1,
-          "updated_at": "11/12/2026"
-        },
         "5478096f-636a-40a4-8994-6f00b098d4c1": {
           "title": "Я стал злодеем в новелле",
           "metric_tag": "ya_stal_zlodeem_v_novelle",
@@ -4768,6 +4758,16 @@
           "rank": 0,
           "tier_level": 1,
           "updated_at": "10/12/2026"
+        },
+        "f3177ac6-fba1-4e15-b07f-cb39f309aab9": {
+          "title": "Страж Десяти Тысяч миров",
+          "metric_tag": "strazh_desyati_tysyach_mirov",
+          "month": "2026_12",
+          "votes": 0,
+          "monthly_searches": 0,
+          "rank": 0,
+          "tier_level": 1,
+          "updated_at": "11/12/2026"
         },
         "63460bb0-d165-45c2-982c-bea67b029a31": {
           "title": "Моя жена из династии Тан",

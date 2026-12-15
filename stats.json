@@ -1,11 +1,11 @@
 {
   "avatar": "https://images.boosty.to/user/9985474/avatar?change_time=1793782238",
-  "subscribers": 1456,
-  "posts": 732,
-  "total_free_chapters": 6192,
-  "total_paid_chapters": 3505,
-  "total_voiced_chapters": 9697,
-  "total_internet_chapters": 12022,
+  "subscribers": 1457,
+  "posts": 734,
+  "total_free_chapters": 6205,
+  "total_paid_chapters": 3500,
+  "total_voiced_chapters": 9705,
+  "total_internet_chapters": 12030,
   "tiers": [
     {
       "id": "3988840",
@@ -73,7 +73,16 @@
       "url": "https://boosty.to/darktaka/single-payment/donation/843692/target"
     }
   ],
-  "tg_news": [],
+  "tg_news": [
+    {
+      "id": "1972",
+      "date": "15.12.2026",
+      "short_text": "Всем доброе утро. завтра (если успею то СЕГОДНЯ) будут выходить ролики на Youtube. я также стал сам переводить главы многие так...",
+      "full_text": "Всем доброе утро. завтра (если успею то СЕГОДНЯ) будут выходить ролики на Youtube. я также стал сам переводить главы многие так что вы увидите больше контента и в доказательство слов завтра вы увидите всё на деле (не судить за кривой перевод). Ну а к новости главной - Вчера закончил озвучку тайтла \"Сильнейший убийца в другом мире вместе с классом\", тайтл кончился и вышел замечательным. посмотреть можно на бусти!\n\nтайтл:Топовый киллер и его класс в ином мире [1-160 Главы] - ТАКА - Озвучка манги | Boosty",
+      "image": "media_cache/tg_1972.jpg",
+      "link": "https://t.me/PoteranSusheter/1972"
+    }
+  ],
   "yt_videos": [
     {
       "id": "zDT4CgoW6Kc",
@@ -115,8 +124,8 @@
   "ambient_state": {
     "season": "winter",
     "is_night": true,
-    "weather": "fireflies",
-    "weather_code": 3,
-    "updated_at": "2026-12-14T23:14:02+03:00"
+    "weather": "snow",
+    "weather_code": 77,
+    "updated_at": "2026-12-15T20:31:38+03:00"
   }
 }
