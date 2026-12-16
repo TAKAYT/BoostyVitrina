@@ -1,11 +1,11 @@
 {
   "avatar": "https://images.boosty.to/user/9985474/avatar?change_time=1793782238",
-  "subscribers": 1459,
-  "posts": 734,
-  "total_free_chapters": 6213,
-  "total_paid_chapters": 3492,
-  "total_voiced_chapters": 9705,
-  "total_internet_chapters": 12030,
+  "subscribers": 1460,
+  "posts": 736,
+  "total_free_chapters": 6217,
+  "total_paid_chapters": 3496,
+  "total_voiced_chapters": 9713,
+  "total_internet_chapters": 12038,
   "tiers": [
     {
       "id": "3988840",
@@ -75,6 +75,14 @@
   ],
   "tg_news": [
     {
+      "id": "1974",
+      "date": "16.12.2026",
+      "short_text": "ВЫ ДУМАЛИ ТАЙТЛ КОНЧИЛСЯ? я перевёл вам ещё главы с 53-77 (сегодня выйдет финальная глава онгоинга) так что кто помнит, кто жда...",
+      "full_text": "ВЫ ДУМАЛИ ТАЙТЛ КОНЧИЛСЯ? я перевёл вам ещё главы с 53-77 (сегодня выйдет финальная глава онгоинга) так что кто помнит, кто ждал то ловите проду на бусти уже!\n\nТайтл: Война миров: Часовой последнего рубежа [1-70 Главы] - ТАКА - Озвучка манги | Boosty",
+      "image": "media_cache/tg_1974.jpg",
+      "link": "https://t.me/PoteranSusheter/1974"
+    },
+    {
       "id": "1973",
       "date": "16.12.2026",
       "short_text": "А вы уже видели новый ролик на канале? https://youtu.be/zZ5n1OTKXus?is=GeHkSITywxpPcUlG",
@@ -131,9 +139,9 @@
   ],
   "ambient_state": {
     "season": "winter",
-    "is_night": false,
+    "is_night": true,
     "weather": "snow",
     "weather_code": 71,
-    "updated_at": "2026-12-16T12:04:22+03:00"
+    "updated_at": "2026-12-16T23:35:56+03:00"
   }
 }
