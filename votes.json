@@ -1,6 +1,6 @@
 {
   "month": "2026_12",
-  "updated_at": "2026-12-17T10:44:03Z",
+  "updated_at": "2026-12-17T17:28:32Z",
   "namespace": "takayt_vitrina_2026_12",
   "total_votes_cast": 0,
   "total_monthly_searches": 0,
@@ -1493,7 +1493,7 @@
       "monthly_searches": 0,
       "rank": 0,
       "tier_level": 1,
-      "updated_at": "16/12/2026"
+      "updated_at": "17/12/2026"
     },
     "737c5aaa-8693-42e6-ae7c-e2cc46273057": {
       "title": "Игрок, поедающий сталь",
@@ -3355,7 +3355,7 @@
       }
     },
     "2026_12": {
-      "updated_at": "2026-12-17T10:44:03Z",
+      "updated_at": "2026-12-17T17:28:32Z",
       "total_votes_cast": 0,
       "total_monthly_searches": 0,
       "items": {
@@ -4847,7 +4847,7 @@
           "monthly_searches": 0,
           "rank": 0,
           "tier_level": 1,
-          "updated_at": "16/12/2026"
+          "updated_at": "17/12/2026"
         },
         "737c5aaa-8693-42e6-ae7c-e2cc46273057": {
           "title": "Игрок, поедающий сталь",
