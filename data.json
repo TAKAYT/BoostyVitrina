@@ -8493,18 +8493,18 @@
     "hidden_tags": [],
     "chapters": 62,
     "internet_chapters": 62,
-    "free_chapters": 59,
-    "paid_chapters": 3,
+    "free_chapters": 62,
+    "paid_chapters": 0,
     "posts_count": 8,
-    "free_posts_count": 7,
-    "paid_posts_count": 1,
+    "free_posts_count": 8,
+    "paid_posts_count": 0,
     "latest_range": "60-62 гл.",
     "week_range": "60-62 гл.",
-    "week_posts_count": 1,
+    "week_posts_count": 0,
     "week_post_image": "media_cache/covers/ya_samyj_silnyj_boss_2c6dd3de-0e98-4574-bf0a-.jpg",
     "week_post_link": "https://boosty.to/darktaka/posts/8648bfee-d887-4b6e-95c0-03fb7e616c55?utm_campaign=ya_samyj_silnyj_boss",
     "has_free": true,
-    "free_text": "1-59 гл. бесплатно",
+    "free_text": "1-62 гл. бесплатно",
     "free_posts": [
       {
         "post_id": "53354331-a30e-4054-942c-e8d84d029c98",
@@ -8554,6 +8554,13 @@
         "range": "53-59 гл.",
         "date": "04.05.2026",
         "link": "https://boosty.to/darktaka/posts/749c6325-3042-43a4-8249-9c5de913247e?utm_campaign=ya_samyj_silnyj_boss"
+      },
+      {
+        "post_id": "8648bfee-d887-4b6e-95c0-03fb7e616c55",
+        "title": "Я самый сильный БОСС 60-62 гл.",
+        "range": "60-62 гл.",
+        "date": "10.12.2026",
+        "link": "https://boosty.to/darktaka/posts/8648bfee-d887-4b6e-95c0-03fb7e616c55?utm_campaign=ya_samyj_silnyj_boss"
       }
     ],
     "all_posts": [
@@ -8654,11 +8661,11 @@
         "range": "60-62 гл.",
         "start_ch": 60,
         "end_ch": 62,
-        "is_free": false,
+        "is_free": true,
         "tier_level": 1,
         "ts": 1796877563,
         "date": "10.12.2026",
-        "image": "https://images.boosty.to/image/6ea8fd6f-b117-4b75-aa66-b026ffeda6e9",
+        "image": "https://images.boosty.to/image/3228fbf3-3893-41e9-8611-e966061ff7cf",
         "link": "https://boosty.to/darktaka/posts/8648bfee-d887-4b6e-95c0-03fb7e616c55?utm_campaign=ya_samyj_silnyj_boss"
       }
     ],
