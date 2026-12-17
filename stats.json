@@ -141,7 +141,7 @@
     "season": "winter",
     "is_night": true,
     "weather": "fireflies",
-    "weather_code": 45,
-    "updated_at": "2026-12-17T20:28:23+03:00"
+    "weather_code": 0,
+    "updated_at": "2026-12-18T02:17:35+03:00"
   }
 }
