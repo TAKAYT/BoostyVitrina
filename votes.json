@@ -1,6 +1,6 @@
 {
   "month": "2026_12",
-  "updated_at": "2026-12-18T17:07:58Z",
+  "updated_at": "2026-12-18T23:15:47Z",
   "namespace": "takayt_vitrina_2026_12",
   "total_votes_cast": 0,
   "total_monthly_searches": 0,
@@ -525,6 +525,16 @@
       "tier_level": 2,
       "updated_at": "23/04/2025"
     },
+    "aaec39ce-9104-4783-8e0b-8a9ad212cd0e": {
+      "title": "Битва тысячи рас: Я укрощу всех чудовищ",
+      "metric_tag": "bitva_tysyachi_ras_ya_ukroschu_vseh_chudovisch",
+      "month": "2026_12",
+      "votes": 0,
+      "monthly_searches": 0,
+      "rank": 0,
+      "tier_level": 1,
+      "updated_at": "18/12/2026"
+    },
     "4c19afa7-a085-4e0c-856f-0ac9e25a2ad0": {
       "title": "Я приютил повелительницу кровавого моря",
       "metric_tag": "ya_priyutil_povelitelnicu_krovavogo_morya",
@@ -534,16 +544,6 @@
       "rank": 0,
       "tier_level": 1,
       "updated_at": "25/10/2026"
-    },
-    "aaec39ce-9104-4783-8e0b-8a9ad212cd0e": {
-      "title": "Битва тысячи рас: Я укрощу всех чудовищ",
-      "metric_tag": "bitva_tysyachi_ras_ya_ukroschu_vseh_chudovisch",
-      "month": "2026_12",
-      "votes": 0,
-      "monthly_searches": 0,
-      "rank": 0,
-      "tier_level": 1,
-      "updated_at": "12/09/2026"
     },
     "bb33f1e1-1518-4a34-8aab-6b93c4d7967f": {
       "title": "Я вернулся в начало зомби апокалипсиса",
@@ -3355,7 +3355,7 @@
       }
     },
     "2026_12": {
-      "updated_at": "2026-12-18T17:07:58Z",
+      "updated_at": "2026-12-18T23:15:47Z",
       "total_votes_cast": 0,
       "total_monthly_searches": 0,
       "items": {
@@ -3879,6 +3879,16 @@
           "tier_level": 2,
           "updated_at": "23/04/2025"
         },
+        "aaec39ce-9104-4783-8e0b-8a9ad212cd0e": {
+          "title": "Битва тысячи рас: Я укрощу всех чудовищ",
+          "metric_tag": "bitva_tysyachi_ras_ya_ukroschu_vseh_chudovisch",
+          "month": "2026_12",
+          "votes": 0,
+          "monthly_searches": 0,
+          "rank": 0,
+          "tier_level": 1,
+          "updated_at": "18/12/2026"
+        },
         "4c19afa7-a085-4e0c-856f-0ac9e25a2ad0": {
           "title": "Я приютил повелительницу кровавого моря",
           "metric_tag": "ya_priyutil_povelitelnicu_krovavogo_morya",
@@ -3888,16 +3898,6 @@
           "rank": 0,
           "tier_level": 1,
           "updated_at": "25/10/2026"
-        },
-        "aaec39ce-9104-4783-8e0b-8a9ad212cd0e": {
-          "title": "Битва тысячи рас: Я укрощу всех чудовищ",
-          "metric_tag": "bitva_tysyachi_ras_ya_ukroschu_vseh_chudovisch",
-          "month": "2026_12",
-          "votes": 0,
-          "monthly_searches": 0,
-          "rank": 0,
-          "tier_level": 1,
-          "updated_at": "12/09/2026"
         },
         "bb33f1e1-1518-4a34-8aab-6b93c4d7967f": {
           "title": "Я вернулся в начало зомби апокалипсиса",
