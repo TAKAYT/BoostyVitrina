@@ -104,7 +104,7 @@
             ${newBadge}
           </div>
           <div class="chapter-row-meta">
-            <span>${C.escapeHtml(p.date || item.updated || "—")}</span>
+            <span class="chapter-row-date">${C.escapeHtml(p.date || item.updated || "—")}</span>
             ${tierPillHtml}
           </div>
         </a>
@@ -238,6 +238,19 @@
       ${freeTriggerHtml}
       <div class="chapters-grid-list">${rowsHtml}</div>
       ${bannerHtml}
+      ${item.paid_chapters > 0 ? (() => {
+        const stickyTier = primaryTierObj;
+        const stickyUrl = C.buildUtmUrl(stickyTier.url, utmCampaign);
+        const stickyPrice = activePaidTiers.length > 1 ? `от ${stickyTier.price} ₽` : `${stickyTier.price} ₽`;
+        const stickyDisc = stickyTier.has_discount ? ` <span class="sticky-disc-pill">${C.escapeHtml(stickyTier.discount)}</span>` : "";
+        return `<div class="chapters-mobile-sticky-cta">
+          <div class="chapters-sticky-info">
+            <strong>Платные: ${item.paid_chapters} гл.</strong>
+            <span>${stickyPrice}/мес${stickyDisc}</span>
+          </div>
+          <a href="${C.escapeHtml(stickyUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary chapters-sticky-btn" data-ym-event="${stickyTier.ymEvent}">Открыть • ${stickyPrice} ↗</a>
+        </div>`;
+      })() : ""}
     `;
 
     const heroImg = body.querySelector(".chapters-cover-box img");
