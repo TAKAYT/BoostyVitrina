@@ -1866,10 +1866,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .pc-qr-widget {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
-  width: 248px;
-  padding: 14px;
+  left: 16px;
+  right: auto;
+  bottom: 18px;
+  width: 214px;
+  padding: 12px;
   border-radius: 20px;
   z-index: 920;
   display: flex;
@@ -2002,4 +2003,79 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   height: 36px;
   font-size: 12.5px;
   border-radius: 10px;
+}
+
+/* КОМПАКТНЫЙ QR В ЛЕВОМ ПОЛЕ НА СРЕДНИХ ПК (НЕ НАЛЕЗАЕТ НА ЛЕНТУ) */
+@media (max-width: 1639px) and (min-width: 1380px) {
+  .pc-qr-widget {
+    left: 10px;
+    bottom: 14px;
+    width: 178px;
+    padding: 10px;
+    gap: 8px;
+  }
+  .pc-qr-head-text strong { font-size: 12px; }
+  .pc-qr-head-text span { font-size: 10px; }
+  .pc-qr-tier-title { font-size: 11.5px; }
+  .pc-qr-price-line { font-size: 11.5px; }
+  .pc-qr-cta { height: 34px; font-size: 11.5px; padding: 0 10px; }
+}
+
+/* ЗАЩИТА ОТ КОПИРОВАНИЯ И РЕЖИМА РАЗРАБОТЧИКА */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.devtools-locked body {
+  overflow: hidden !important;
+}
+.devtools-guard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 8, 16, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.devtools-guard-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.devtools-guard-card {
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  padding: 28px 24px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-modal);
+  color: var(--text-primary);
+}
+.devtools-guard-icon {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+.devtools-guard-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.devtools-guard-card p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }

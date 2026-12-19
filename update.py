@@ -2320,7 +2320,7 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
             if stats_a["oldest_ts"] < created_ts:
                 created_ts = stats_a["oldest_ts"]
 
-        total_chapters = max(b_end, stats_a["max_ch"], int(prev_item.get('chapters') or 0))
+        total_chapters = stats_a["max_ch"] if stats_a["max_ch"] > 0 else max(b_end, int(prev_item.get('chapters') or 0))
         free_chapters = stats_a["free_ch"] if stats_a["all_posts"] else int(prev_item.get('free_chapters') or 0)
         if total_chapters > 0:
             free_chapters = min(free_chapters, total_chapters)
@@ -2457,7 +2457,7 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
                         break
         c_image = cache_cover_image(remote_cover, custom_id, eng_metric_tag)
 
-        total_chapters = max(stats_a["max_ch"], int(custom.get("chapters") or 0), int(prev_item.get('chapters') or 0))
+        total_chapters = stats_a["max_ch"] if stats_a["max_ch"] > 0 else max(int(custom.get("chapters") or 0), int(prev_item.get('chapters') or 0))
         free_chapters = min(stats_a["free_ch"], total_chapters) if total_chapters > 0 else stats_a["free_ch"]
         paid_chapters = max(0, total_chapters - free_chapters)
         has_free = free_chapters > 0 or len(free_posts_list) > 0

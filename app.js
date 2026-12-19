@@ -399,13 +399,27 @@
     return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
   }
 
-  function getContrastTextColor(h, s, l) {
-    const [r, g, b] = hslToRgb(h, s, l).map((v) => {
+  function relativeLuminance(rgb) {
+    const [r, g, b] = rgb.map((v) => {
       const c = v / 255;
       return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
     });
-    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return lum > 0.42 ? "#14111B" : "#FFFFFF";
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  function contrastRatio(lum1, lum2) {
+    const hi = Math.max(lum1, lum2);
+    const lo = Math.min(lum1, lum2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function getContrastTextColor(h, s, l) {
+    const lum = relativeLuminance(hslToRgb(h, s, l));
+    const darkTextLum = relativeLuminance([18, 18, 24]); // #121218
+    const lightTextLum = 1.0; // #FFFFFF
+    return contrastRatio(lum, darkTextLum) >= contrastRatio(lum, lightTextLum)
+      ? "#121218"
+      : "#FFFFFF";
   }
 
   function updateThemeMetaColor(color) {
@@ -436,81 +450,96 @@
     if (resetBtn) resetBtn.style.display = "inline-flex";
 
     const { h, s, l } = hexToHsl(hex);
-    const isAchromatic = s < 12 || l <= 8 || l >= 92;
+    const isAchromatic = s < 16 || l <= 12 || l >= 88;
 
     if (isAchromatic) {
-      // Чистый монохром для чёрного, белого и серого (без паразитного красного оттенка и без сливания текста)
+      // Чистый монохром для белого, чёрного и серого (без паразитного красного оттенка и с гарантированным контрастом)
       if (isDark) {
-        const accentL = l > 50 ? 94 : 86;
-        const hoverL = l > 50 ? 84 : 76;
-        root.style.setProperty("--accent", `hsl(240, 8%, ${accentL}%)`);
-        root.style.setProperty("--accent-hover", `hsl(240, 8%, ${hoverL}%)`);
+        const isLightPick = l >= 50;
+        const accentHex = isLightPick ? "#EAEAF2" : "#D4D4E0";
+        const hoverHex = isLightPick ? "#FFFFFF" : "#ECECF5";
+        const pageBg = isLightPick ? "#0C0C10" : "#070709";
+        root.style.setProperty("--accent", accentHex);
+        root.style.setProperty("--accent-hover", hoverHex);
         root.style.setProperty("--accent-contrast", "#121218");
         root.style.setProperty("--accent-soft", "rgba(255, 255, 255, 0.11)");
         root.style.setProperty("--accent-glow", "rgba(255, 255, 255, 0.22)");
         root.style.setProperty("--border-strong", "rgba(255, 255, 255, 0.24)");
-        root.style.setProperty("--ambient-1", "rgba(210, 210, 224, 0.30)");
-        root.style.setProperty("--ambient-2", "rgba(155, 155, 175, 0.24)");
-        root.style.setProperty("--bg-page", "#0B0B0E");
-        root.style.setProperty("--bg-card", "rgba(20, 20, 25, 0.86)");
-        root.style.setProperty("--bg-elevated", "rgba(31, 31, 38, 0.92)");
-        root.style.setProperty("--bg-hover", "rgba(44, 44, 54, 0.96)");
-        root.style.setProperty("--bg-glass", "rgba(18, 18, 23, 0.92)");
-        updateThemeMetaColor("#0B0B0E");
+        root.style.setProperty("--ambient-1", "rgba(200, 200, 216, 0.26)");
+        root.style.setProperty("--ambient-2", "rgba(145, 145, 165, 0.20)");
+        root.style.setProperty("--bg-page", pageBg);
+        root.style.setProperty("--bg-card", isLightPick ? "rgba(22, 22, 28, 0.88)" : "rgba(16, 16, 20, 0.90)");
+        root.style.setProperty("--bg-elevated", isLightPick ? "rgba(34, 34, 42, 0.94)" : "rgba(26, 26, 32, 0.94)");
+        root.style.setProperty("--bg-hover", isLightPick ? "rgba(48, 48, 58, 0.96)" : "rgba(38, 38, 46, 0.96)");
+        root.style.setProperty("--bg-glass", isLightPick ? "rgba(20, 20, 26, 0.92)" : "rgba(14, 14, 18, 0.94)");
+        updateThemeMetaColor(pageBg);
       } else {
-        const accentL = l < 50 ? 12 : 24;
-        const hoverL = l < 50 ? 22 : 34;
-        root.style.setProperty("--accent", `hsl(240, 8%, ${accentL}%)`);
-        root.style.setProperty("--accent-hover", `hsl(240, 8%, ${hoverL}%)`);
+        const isDarkPick = l < 50;
+        const accentHex = isDarkPick ? "#181822" : "#2E2E3A";
+        const hoverHex = isDarkPick ? "#2C2C3A" : "#1F1F29";
+        root.style.setProperty("--accent", accentHex);
+        root.style.setProperty("--accent-hover", hoverHex);
         root.style.setProperty("--accent-contrast", "#FFFFFF");
-        root.style.setProperty("--accent-soft", "rgba(24, 24, 32, 0.09)");
-        root.style.setProperty("--accent-glow", "rgba(24, 24, 32, 0.18)");
-        root.style.setProperty("--border-strong", "rgba(24, 24, 32, 0.24)");
-        root.style.setProperty("--ambient-1", "rgba(120, 120, 138, 0.25)");
-        root.style.setProperty("--ambient-2", "rgba(160, 160, 178, 0.22)");
+        root.style.setProperty("--accent-soft", "rgba(24, 24, 34, 0.09)");
+        root.style.setProperty("--accent-glow", "rgba(24, 24, 34, 0.18)");
+        root.style.setProperty("--border-strong", "rgba(24, 24, 34, 0.24)");
+        root.style.setProperty("--ambient-1", "rgba(120, 120, 138, 0.20)");
+        root.style.setProperty("--ambient-2", "rgba(160, 160, 178, 0.16)");
         root.style.setProperty("--bg-page", "#F5F5F7");
-        root.style.setProperty("--bg-card", "rgba(255, 255, 255, 0.94)");
+        root.style.setProperty("--bg-card", "rgba(255, 255, 255, 0.95)");
         root.style.setProperty("--bg-elevated", "#EAEAEF");
         root.style.setProperty("--bg-hover", "#DFDFE7");
-        root.style.setProperty("--bg-glass", "rgba(250, 250, 253, 0.94)");
+        root.style.setProperty("--bg-glass", "rgba(250, 250, 253, 0.95)");
         updateThemeMetaColor("#F5F5F7");
       }
       renderPcQrWidget();
       return;
     }
 
-    // Мягкое сглаживание кислотных/токсичных цветов и гарантия читаемого контраста
-    const isBrightHue = h >= 42 && h <= 165;
-    const softSat = Math.max(42, Math.min(isBrightHue ? 64 : 74, s));
+    // Мягкое сглаживание кислотных/токсичных цветов (жёлтый, лайм, неон-зелёный, циан) + WCAG-контраст
+    const isBrightHue = h >= 40 && h <= 190;
+    const softSat = isDark
+      ? Math.max(38, Math.min(isBrightHue ? 56 : 68, s))
+      : Math.max(36, Math.min(isBrightHue ? 56 : 64, s));
     const accentL = isDark
-      ? (isBrightHue ? Math.max(52, Math.min(62, l)) : Math.max(58, Math.min(68, l)))
-      : (isBrightHue ? Math.max(33, Math.min(41, l)) : Math.max(40, Math.min(49, l)));
-    const hoverL = isDark ? Math.min(76, accentL + 7) : Math.max(28, accentL - 7);
-    const contrast = getContrastTextColor(h, softSat, accentL);
+      ? (isBrightHue ? Math.max(50, Math.min(58, l)) : Math.max(56, Math.min(65, l)))
+      : (isBrightHue ? Math.max(28, Math.min(35, l)) : Math.max(37, Math.min(45, l)));
+    const bestContrastRatio = (lVal) => {
+      const lum = relativeLuminance(hslToRgb(h, softSat, lVal));
+      return Math.max(contrastRatio(lum, relativeLuminance([18, 18, 24])), contrastRatio(lum, 1.0));
+    };
+    let finalL = accentL;
+    while (bestContrastRatio(finalL) < 4.7 && finalL > 18 && finalL < 84) {
+      finalL += isDark ? 2 : -2;
+    }
+    const hoverL = isDark ? Math.min(82, finalL + 7) : Math.max(16, finalL - 7);
+    const contrast = getContrastTextColor(h, softSat, finalL);
 
-    root.style.setProperty("--accent", `hsl(${h}, ${softSat}%, ${accentL}%)`);
+    root.style.setProperty("--accent", `hsl(${h}, ${softSat}%, ${finalL}%)`);
     root.style.setProperty("--accent-hover", `hsl(${h}, ${softSat}%, ${hoverL}%)`);
     root.style.setProperty("--accent-contrast", contrast);
-    root.style.setProperty("--accent-soft", `hsla(${h}, ${softSat}%, ${isDark ? 58 : 48}%, ${isDark ? 0.15 : 0.11})`);
-    root.style.setProperty("--accent-glow", `hsla(${h}, ${softSat}%, ${isDark ? 58 : 48}%, 0.26)`);
-    root.style.setProperty("--border-strong", `hsla(${h}, ${softSat}%, ${isDark ? 60 : 46}%, 0.30)`);
-    root.style.setProperty("--ambient-1", `hsla(${h}, ${Math.min(60, softSat)}%, 54%, ${isDark ? 0.55 : 0.40})`);
-    root.style.setProperty("--ambient-2", `hsla(${(h + 24) % 360}, ${Math.min(58, softSat)}%, 58%, ${isDark ? 0.45 : 0.34})`);
+    root.style.setProperty("--accent-soft", `hsla(${h}, ${softSat}%, ${isDark ? 56 : 44}%, ${isDark ? 0.15 : 0.11})`);
+    root.style.setProperty("--accent-glow", `hsla(${h}, ${softSat}%, ${isDark ? 56 : 44}%, 0.25)`);
+    root.style.setProperty("--border-strong", `hsla(${h}, ${softSat}%, ${isDark ? 58 : 42}%, 0.30)`);
+    root.style.setProperty("--ambient-1", `hsla(${h}, ${Math.min(52, softSat)}%, 52%, ${isDark ? 0.45 : 0.30})`);
+    root.style.setProperty("--ambient-2", `hsla(${(h + 24) % 360}, ${Math.min(50, softSat)}%, 56%, ${isDark ? 0.36 : 0.24})`);
 
     if (isDark) {
-      const bgSat = Math.min(26, Math.round(softSat * 0.4));
+      const bgSat = Math.min(20, Math.round(softSat * 0.32));
       root.style.setProperty("--bg-page", `hsl(${h}, ${bgSat}%, 6%)`);
-      root.style.setProperty("--bg-card", `hsla(${h}, ${bgSat}%, 11%, 0.84)`);
-      root.style.setProperty("--bg-elevated", `hsla(${h}, ${Math.max(14, bgSat - 2)}%, 16%, 0.90)`);
-      root.style.setProperty("--bg-hover", `hsla(${h}, ${Math.max(14, bgSat - 2)}%, 22%, 0.95)`);
-      root.style.setProperty("--bg-glass", `hsla(${h}, ${bgSat}%, 10%, 0.90)`);
+      root.style.setProperty("--bg-card", `hsla(${h}, ${bgSat}%, 11%, 0.86)`);
+      root.style.setProperty("--bg-elevated", `hsla(${h}, ${Math.max(10, bgSat - 2)}%, 16%, 0.92)`);
+      root.style.setProperty("--bg-hover", `hsla(${h}, ${Math.max(10, bgSat - 2)}%, 22%, 0.95)`);
+      root.style.setProperty("--bg-glass", `hsla(${h}, ${bgSat}%, 10%, 0.92)`);
+      updateThemeMetaColor(`hsl(${h}, ${bgSat}%, 6%)`);
     } else {
-      const bgSat = Math.min(34, Math.round(softSat * 0.5));
+      const bgSat = Math.min(26, Math.round(softSat * 0.4));
       root.style.setProperty("--bg-page", `hsl(${h}, ${bgSat}%, 97%)`);
-      root.style.setProperty("--bg-card", `rgba(255, 255, 255, 0.92)`);
-      root.style.setProperty("--bg-elevated", `hsl(${h}, ${Math.max(16, bgSat - 4)}%, 93%)`);
-      root.style.setProperty("--bg-hover", `hsl(${h}, ${Math.max(16, bgSat - 4)}%, 89%)`);
-      root.style.setProperty("--bg-glass", `hsla(${h}, ${bgSat}%, 98%, 0.92)`);
+      root.style.setProperty("--bg-card", `rgba(255, 255, 255, 0.94)`);
+      root.style.setProperty("--bg-elevated", `hsl(${h}, ${Math.max(12, bgSat - 4)}%, 93%)`);
+      root.style.setProperty("--bg-hover", `hsl(${h}, ${Math.max(12, bgSat - 4)}%, 89%)`);
+      root.style.setProperty("--bg-glass", `hsla(${h}, ${bgSat}%, 98%, 0.94)`);
+      updateThemeMetaColor(`hsl(${h}, ${bgSat}%, 97%)`);
     }
     renderPcQrWidget();
   }
@@ -707,13 +736,29 @@
     ].filter(Boolean)));
 
     const posts = Array.isArray(raw.all_posts) ? raw.all_posts : [];
-    const freeCh = Number(raw.free_chapters) || 0;
-    let paidCh = Number(raw.paid_chapters) || 0;
-    const totalCh = Math.max(
-      Number(raw.chapters || raw.total_chapters || 0),
-      freeCh + paidCh
-    );
-    if (paidCh === 0 && totalCh > freeCh) paidCh = totalCh - freeCh;
+    // Точный расчёт глав: если у постов есть диапазоны, общее число глав = максимальная озвученная глава (1..N), а не сумма free + paid
+    let postMaxEnd = 0;
+    let hasPaidPosts = false;
+    const freeChSet = new Set();
+    posts.forEach((p) => {
+      const sCh = Number(p.start_ch || 0);
+      const eCh = Number(p.end_ch || 0);
+      if (eCh > postMaxEnd) postMaxEnd = eCh;
+      if (!p.is_free) hasPaidPosts = true;
+      if (p.is_free && eCh > 0) {
+        const from = sCh > 0 && sCh <= eCh ? sCh : eCh;
+        for (let ch = from; ch <= eCh; ch++) freeChSet.add(ch);
+      }
+    });
+
+    const rawTotal = Number(raw.chapters || raw.total_chapters || 0);
+    const totalCh = postMaxEnd > 0 ? postMaxEnd : rawTotal;
+    const freeCh = freeChSet.size > 0
+      ? Math.min(freeChSet.size, totalCh || freeChSet.size)
+      : Math.min(Number(raw.free_chapters) || 0, totalCh);
+    const paidCh = posts.length > 0 && !hasPaidPosts
+      ? 0
+      : Math.max(0, totalCh - freeCh);
 
     const tier = C.parseTierSafe(raw);
     const tierCfg = state.tiers.find((t) => t.tier === tier);
@@ -764,7 +809,12 @@
         url: directPostUrl,
         date: p.date || updatedStr,
         is_free: Boolean(p.is_free),
-        is_recent: p.ts ? (state.referenceNow - Number(p.ts) * 1000) <= 7 * 86400000 : false,
+        is_recent: (() => {
+          const pTs = p.ts ? Number(p.ts) * 1000 : C.parseDateValue(p.date || "");
+          if (!pTs) return false;
+          const diff = state.referenceNow - pTs;
+          return diff >= -86400000 && diff <= 7 * 86400000;
+        })(),
         tier: C.parseTierSafe({ tier_level: p.tier_level || p.tier || tier })
       };
     });
