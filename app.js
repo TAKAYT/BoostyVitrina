@@ -1352,10 +1352,18 @@
           ? `<span class="btn-old-price">${item.old_price} ₽</span> ${item.price} ₽ <span class="btn-discount-tag">${C.escapeHtml(item.discount)}</span>`
           : `${item.price} ₽`);
 
+    const freePct = item.total_chapters > 0
+      ? Math.min(100, Math.max(0, Math.round((item.free_chapters / item.total_chapters) * 100)))
+      : 0;
+    const paidPct = item.total_chapters > 0 ? Math.max(0, 100 - freePct) : 0;
+    const chProgressHtml = item.total_chapters > 0
+      ? `<div class="card-ch-bar" aria-hidden="true">${freePct > 0 ? `<span class="card-ch-bar-free" style="width:${freePct}%"></span>` : ""}${paidPct > 0 ? `<span class="card-ch-bar-paid" style="width:${paidPct}%"></span>` : ""}</div>`
+      : "";
+
     const btnsHtml = hasFree
       ? `<button type="button" class="btn card-btn card-btn-free" data-open-free="${item.id}">Смотреть бесплатно</button>
-         <button type="button" class="btn card-btn card-btn-accent" data-open-chapters="${item.id}">Все выпуски (${item.total_chapters} гл.) • ${priceHtml}</button>`
-      : `<button type="button" class="btn card-btn card-btn-accent" data-open-chapters="${item.id}">Открыть ${item.total_chapters} гл. • ${priceHtml}</button>`;
+         <button type="button" class="btn card-btn card-btn-accent" data-open-chapters="${item.id}"><span class="card-btn-label">Все главы</span><span class="card-btn-price">• ${priceHtml}</span></button>`
+      : `<button type="button" class="btn card-btn card-btn-accent" data-open-chapters="${item.id}"><span class="card-btn-label">Все главы</span><span class="card-btn-price">• ${priceHtml}</span></button>`;
 
     const fetchPrio = idx < 6 ? 'fetchpriority="high"' : 'loading="lazy"';
 
@@ -1373,6 +1381,7 @@
           <h3 class="card-title" data-open-chapters="${item.id}">${C.escapeHtml(item.title)}</h3>
           <div class="card-meta-line">${C.escapeHtml(item.typeLabel)}${firstTag}</div>
           ${freeInfoHtml}
+          ${chProgressHtml}
           ${badgesHtml ? `<div class="card-list-badges">${badgesHtml}</div>` : ""}
           ${donateHtml}
         </div>
