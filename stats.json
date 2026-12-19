@@ -11,33 +11,36 @@
       "id": "3988840",
       "tier": 1,
       "name": "Базовый уровень 1 ур.",
-      "price": 250,
-      "old_price": 0,
-      "discount_percent": 0,
-      "has_discount": false,
-      "discount_label": "",
+      "price": 200,
+      "old_price": 250,
+      "discount_percent": 20,
+      "has_discount": true,
+      "discount_label": "-20%",
+      "discount_end_ts": 1798750800,
       "url": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link"
     },
     {
       "id": "3988841",
       "tier": 2,
       "name": "Основной уровень 2 ур.",
-      "price": 500,
-      "old_price": 0,
-      "discount_percent": 0,
-      "has_discount": false,
-      "discount_label": "",
+      "price": 400,
+      "old_price": 500,
+      "discount_percent": 20,
+      "has_discount": true,
+      "discount_label": "-20%",
+      "discount_end_ts": 1798750800,
       "url": "https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link"
     },
     {
       "id": "3979820",
       "tier": 3,
-      "name": "Максимальная поддержка",
-      "price": 1000,
-      "old_price": 0,
-      "discount_percent": 0,
-      "has_discount": false,
-      "discount_label": "",
+      "name": "Доп. поддержка 3 ур.",
+      "price": 800,
+      "old_price": 1000,
+      "discount_percent": 20,
+      "has_discount": true,
+      "discount_label": "-20%",
+      "discount_end_ts": 1798750800,
       "url": "https://boosty.to/darktaka/purchase/3979820?ssource=DIRECT&share=subscription_link"
     }
   ],
@@ -158,6 +161,6 @@
     "is_night": true,
     "weather": "fireflies",
     "weather_code": 0,
-    "updated_at": "2026-12-19T19:16:04+03:00"
+    "updated_at": "2026-12-19T21:58:24+03:00"
   }
 }
