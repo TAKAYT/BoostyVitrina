@@ -30,37 +30,46 @@
   const DEFAULT_TIERS = [
     {
       tier: 1,
+      id: "3988840",
       kicker: "1 УРОВЕНЬ • БАЗОВЫЙ",
-      title: "Базовая библиотека",
-      desc: "Доступ к основной базе озвучки и ранним сериям (~8 ₽/день).",
+      title: "Базовый уровень 1 ур.",
+      desc: "Манхва и новые серии манги, которых ещё нигде нет в бесплатном доступе.",
       price: 250,
       old_price: 0,
       discount: "",
+      discount_end_ts: 0,
       url: "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link",
+      utmTag: "tier_1_buy",
       ymEvent: "click_tariff_250",
       featured: false
     },
     {
       tier: 2,
+      id: "3988841",
       kicker: "2 УРОВЕНЬ • ОПТИМАЛЬНЫЙ ВЫБОР",
-      title: "Всё включено + Лицензии",
-      desc: "Все тайтлы 1 ур. + закрытые Лицензии + ТГ-чат и стримы.",
+      title: "Основной уровень 2 ур.",
+      desc: "Базовый уровень + Лицензии, доп. ролик, Telegram-чат и закрытые стримы.",
       price: 500,
       old_price: 0,
       discount: "",
+      discount_end_ts: 0,
       url: "https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link",
+      utmTag: "tier_2_buy",
       ymEvent: "click_tariff_500",
       featured: true
     },
     {
       tier: 3,
-      kicker: "3 УРОВЕНЬ • УСКОРЕНИЕ",
-      title: "Максимальная поддержка",
-      desc: "Все бонусы 1 и 2 ур. + максимальная поддержка выхода новых глав.",
+      id: "3979820",
+      kicker: "3 УРОВЕНЬ • МАКСИМУМ",
+      title: "Доп. поддержка 3 ур.",
+      desc: "Все бонусы 1 и 2 ур. + поддержка лицензий, перевод новых глав и главная поддержка канала.",
       price: 1000,
       old_price: 0,
       discount: "",
+      discount_end_ts: 0,
       url: "https://boosty.to/darktaka/purchase/3979820?ssource=DIRECT&share=subscription_link",
+      utmTag: "tier_3_buy",
       ymEvent: "click_tariff_1000",
       featured: false
     }
@@ -130,24 +139,36 @@
   }
 
   function parseTierSafe(raw) {
+    if (!raw || typeof raw !== "object") return 1;
+
     if (raw.tier_level !== undefined && raw.tier_level !== null) {
       const tl = parseInt(String(raw.tier_level).replace(/\D/g, ""), 10);
       if (tl >= 1 && tl <= 3) return tl;
     }
-    const subId = String(raw.tier_id || raw.subscription_level_id || raw.level_id || "");
-    if (subId === "3988841") return 2;
+
+    const subId = String(raw.tier_id || raw.subscription_level_id || raw.level_id || "").trim();
     if (subId === "3979820") return 3;
+    if (subId === "3988841") return 2;
     if (subId === "3988840") return 1;
 
     const priceNum = Number(raw.price || 0);
-    if (priceNum >= 900) return 3;
-    if (priceNum >= 450) return 2;
+    if (priceNum >= 750) return 3;
+    if (priceNum >= 380) return 2;
 
-    if (String(raw.tier || "").includes("500") || String(raw.tier || "").includes("2 ур")) return 2;
+    const tierStr = String(raw.tier || "").toLowerCase();
+    if (tierStr.includes("1000") || tierStr.includes("3 ур") || tierStr.includes("доп.поддержка") || tierStr.includes("доп. поддержка")) return 3;
+    if (tierStr.includes("500") || tierStr.includes("2 ур") || tierStr.includes("основной")) return 2;
 
-    if (Array.isArray(raw.all_posts)) {
-      const hasTier2 = raw.all_posts.some((p) => Number(p.tier_level || p.tier || 1) === 2 && !p.is_free);
-      if (hasTier2) return 2;
+    if (Array.isArray(raw.all_posts) && raw.all_posts.length > 0) {
+      let maxPaid = 0;
+      for (let i = 0; i < raw.all_posts.length; i++) {
+        const p = raw.all_posts[i];
+        if (p && !p.is_free) {
+          const pt = Number(p.tier_level || p.tier || 1);
+          if (pt > maxPaid && pt <= 3) maxPaid = pt;
+        }
+      }
+      if (maxPaid >= 1 && maxPaid <= 3) return maxPaid;
     }
 
     const parsed = parseInt(String(raw.tier ?? 1).replace(/\D/g, ""), 10) || 1;
@@ -161,21 +182,27 @@
       п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts",
       ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya"
     };
-    return String(text || "")
+    const slug = String(text || "")
       .toLowerCase()
       .split("")
       .map((ch) => (map[ch] !== undefined ? map[ch] : ch))
       .join("")
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^_+|_+$/g, "")
-      .slice(0, 60) || "title";
+      .slice(0, 48);
+    return slug || "catalog";
   }
 
-  function buildUtmUrl(rawUrl, title) {
+  // Чистая генерация UTM-ссылки: только чистое английское utm_campaign без лишних параметров
+  function buildUtmUrl(rawUrl, campaignOrTitle) {
     if (!rawUrl) return BLOG_URL;
     try {
       const url = new URL(rawUrl, BLOG_URL);
-      url.searchParams.set("utm_campaign", translitSlug(title));
+      ["utm_source", "utm_medium", "utm_content", "utm_term", "from", "title", "month"].forEach((k) => {
+        url.searchParams.delete(k);
+      });
+      const cleanTag = translitSlug(campaignOrTitle);
+      url.searchParams.set("utm_campaign", cleanTag);
       return url.toString();
     } catch (_) {
       return rawUrl;
@@ -202,6 +229,60 @@
   function extractChaptersFromTitle(title) {
     const m = String(title || "").match(/(\d+\s*[-–]\s*\d+\s*(?:гл|глав\w*)?|\d+\s*гл\w*)/i);
     return m ? m[1].replace(/\s+/g, "") : "";
+  }
+
+  // Извлекает [start, end] глав из поста и склеивает соседние интервалы для удобной подписи под главами
+  function formatPostsChapterRanges(posts) {
+    if (!Array.isArray(posts) || posts.length === 0) return "";
+    const intervals = [];
+    for (let i = 0; i < posts.length; i++) {
+      const p = posts[i];
+      let a = Number(p.start_ch || 0);
+      let b = Number(p.end_ch || 0);
+      if (!(a > 0 && b > 0)) {
+        const nums = String(p.range || "").match(/\d+/g);
+        if (nums && nums.length >= 2) {
+          a = Number(nums[0]);
+          b = Number(nums[nums.length - 1]);
+        } else if (nums && nums.length === 1) {
+          a = Number(nums[0]);
+          b = a;
+        }
+      }
+      if (a > 0 && b >= a) {
+        intervals.push([a, b]);
+      }
+    }
+
+    if (intervals.length === 0) {
+      return posts.length === 1 ? "1 выпуск" : `${posts.length} вып.`;
+    }
+
+    intervals.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const merged = [intervals[0].slice()];
+    for (let i = 1; i < intervals.length; i++) {
+      const prev = merged[merged.length - 1];
+      const cur = intervals[i];
+      if (cur[0] <= prev[1] + 1) {
+        if (cur[1] > prev[1]) prev[1] = cur[1];
+      } else {
+        merged.push(cur.slice());
+      }
+    }
+
+    const parts = merged.map(([s, e]) => (s === e ? `${s}` : `${s}–${e}`));
+    return parts.join(", ") + " гл.";
+  }
+
+  function formatDiscountDaysLeft(endTs) {
+    const ts = Number(endTs || 0);
+    if (!ts) return "";
+    const diffSec = ts - Math.floor(Date.now() / 1000);
+    if (diffSec <= 0) return "";
+    const days = Math.ceil(diffSec / 86400);
+    if (days === 1) return "1 день";
+    if (days >= 2 && days <= 4) return `${days} дня`;
+    return `${days} дн.`;
   }
 
   function setText(id, val) {
@@ -260,6 +341,8 @@
     parseDateValue,
     extractChapterSpan,
     extractChaptersFromTitle,
+    formatPostsChapterRanges,
+    formatDiscountDaysLeft,
     setText,
     getMonthYearKey,
     handleImgError
