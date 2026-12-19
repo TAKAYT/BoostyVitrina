@@ -57,7 +57,7 @@
       <div class="hero-top-row">
         <div class="hero-brand">
           <div class="hero-avatar-wrap">
-            <img id="heroAvatarImg" src="media_cache/avatar.png" alt="ТАКА" class="hero-avatar" decoding="async" referrerpolicy="no-referrer">
+            <img id="heroAvatarImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ТАКА" class="hero-avatar" decoding="async" referrerpolicy="no-referrer">
             <div id="heroAvatarFallback" class="hero-avatar-fallback" style="display:none;">Т</div>
           </div>
           <div class="hero-titles">
@@ -78,7 +78,7 @@
       </div>
 
       <div class="header-actions" id="headerActionsRow">
-        <a href="https://boosty.to/darktaka?utm_source=vitrina&utm_campaign=header_boosty" target="_blank" rel="noopener noreferrer" class="btn action-pill action-boosty" title="Boosty">
+        <a href="https://boosty.to/darktaka?utm_campaign=header_boosty" target="_blank" rel="noopener noreferrer" class="btn action-pill action-boosty" title="Boosty">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
           <span class="btn-label">Boosty</span>
         </a>
@@ -100,10 +100,14 @@
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span class="btn-label">Чат @TAKA_YT</span>
         </a>
-        <a href="https://boosty.to/darktaka/donate?utm_campaign=donate_dolgi" target="_blank" rel="noopener noreferrer" class="btn action-pill action-donate" title="Донат">
+        <a href="https://boosty.to/darktaka/donate?utm_campaign=header_donate" target="_blank" rel="noopener noreferrer" class="btn action-pill action-donate" title="Донат">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
           <span class="btn-label">Донат</span>
         </a>
+        <button type="button" id="pcQrToggleBtn" class="btn action-pill action-qr-btn hide-mobile" title="Показать QR-код для быстрой подписки" aria-expanded="false" aria-controls="pcQrWidget">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h7"/></svg>
+          <span class="btn-label">QR</span>
+        </button>
         <button type="button" id="orderVoiceBtn" class="btn action-pill action-order" title="Заказ озвучки">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
           <span class="btn-label">Заказ озвучки</span>
@@ -197,6 +201,7 @@
         <button type="button" class="access-tab" data-access="free">Бесплатные <span class="tab-badge" id="cntFree">0</span></button>
         <button type="button" class="access-tab" data-access="tier1">1 уровень • 250 ₽ <span class="tab-badge" id="cntTier1">0</span></button>
         <button type="button" class="access-tab" data-access="tier2">2 уровень • 500 ₽ <span class="tab-badge" id="cntTier2">0</span></button>
+        <button type="button" class="access-tab" data-access="tier3">3 уровень • 1000 ₽ <span class="tab-badge" id="cntTier3">0</span></button>
       </div>
 
       <div class="controls-row">
@@ -231,6 +236,7 @@
           <option value="romance">Романтика</option>
           <option value="frozen">Замороженные</option>
           <option value="license">2 ур. Лицензия</option>
+          <option value="tier3">3 ур. Поддержка</option>
         </select>
 
         <select id="sortFilter" class="control-select" aria-label="Сортировка">
@@ -282,12 +288,12 @@
         <div class="footer-links-col">
           <span class="footer-col-title">Полезные ссылки</span>
           <div class="footer-links-grid">
-            <a href="https://boosty.to/darktaka" target="_blank" rel="noopener noreferrer">Boosty канал ↗</a>
+            <a href="https://boosty.to/darktaka?utm_campaign=footer_boosty" target="_blank" rel="noopener noreferrer">Boosty канал ↗</a>
             <a href="https://www.youtube.com/@TAKA_YT" target="_blank" rel="noopener noreferrer">YouTube канал ↗</a>
             <a href="https://t.me/PoteranSusheter" target="_blank" rel="noopener noreferrer">Telegram новости ↗</a>
             <a href="https://vk.ru/taka_official" target="_blank" rel="noopener noreferrer">Группа VK ↗</a>
             <a href="https://t.me/TAKA_YT" target="_blank" rel="noopener noreferrer">Связаться @TAKA_YT ↗</a>
-            <a href="https://boosty.to/darktaka/donate" target="_blank" rel="noopener noreferrer">Поддержать донатом ↗</a>
+            <a href="https://boosty.to/darktaka/donate?utm_campaign=footer_donate" target="_blank" rel="noopener noreferrer">Поддержать донатом ↗</a>
             <button type="button" id="openDmcaBtn" class="footer-link-btn">Правообладателям (DMCA)</button>
             <button type="button" id="footerTourBtn" class="footer-link-btn">Обучение по сайту</button>
           </div>
@@ -300,6 +306,32 @@
       </div>
     </footer>
   </div>
+
+  <!-- PC CORNER DYNAMIC QR WIDGET (СКРЫТ НА МОБИЛЬНЫХ) -->
+  <aside id="pcQrWidget" class="pc-qr-widget glass-panel hide-mobile" aria-label="QR-код для подписки" aria-hidden="true">
+    <div class="pc-qr-head">
+      <div class="pc-qr-head-text">
+        <strong>Быстрая подписка</strong>
+        <span id="pcQrSubtitle">Наведите камеру телефона</span>
+      </div>
+      <button type="button" id="pcQrCloseBtn" class="pc-qr-close" aria-label="Скрыть QR">✕</button>
+    </div>
+
+    <div class="pc-qr-tabs" id="pcQrTabs">
+      <button type="button" class="pc-qr-tab" data-qr-tier="1">1 ур.</button>
+      <button type="button" class="pc-qr-tab active" data-qr-tier="2">2 ур.</button>
+      <button type="button" class="pc-qr-tab" data-qr-tier="3">3 ур.</button>
+    </div>
+
+    <div id="pcQrCodeBox" class="pc-qr-code-box"></div>
+
+    <div class="pc-qr-meta">
+      <div id="pcQrTierTitle" class="pc-qr-tier-title">Основной уровень 2 ур.</div>
+      <div id="pcQrPriceLine" class="pc-qr-price-line">500 ₽/мес</div>
+    </div>
+
+    <a id="pcQrOpenLink" href="https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link&utm_campaign=qr_tier_2" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full pc-qr-cta" data-ym-event="click_qr_subscribe">Открыть на Boosty ↗</a>
+  </aside>
 
   <!-- ВЫДВИЖНОЙ ПОЛЗУНОК ТЕГОВ -->
   <div id="tasteDrawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
@@ -403,7 +435,7 @@
       <p class="modal-text">Хотите увидеть любимую манхву или маньхуа на канале? Напишите напрямую в Telegram — обсудим условия и сроки.</p>
       <div class="modal-actions-col">
         <a href="https://t.me/TAKA_YT" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">Написать @TAKA_YT в Telegram ↗</a>
-        <a href="https://boosty.to/darktaka/donate?utm_campaign=order_donate" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full">Поддержать донатом ↗</a>
+        <a href="https://boosty.to/darktaka/donate?utm_campaign=modal_order_donate" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full">Поддержать донатом ↗</a>
       </div>
     </div>
   </div>
@@ -417,7 +449,7 @@
       <p class="modal-text" id="promoDesc">Вы уже не первый раз заглядываете на витрину! Подписка 2 уровня открывает сразу всю базу тайтлов, закрытые Лицензии и чат.</p>
       <div class="promo-perks" id="promoPerks"></div>
       <div class="modal-actions-col">
-        <a id="promoCtaLink" href="https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="promo_popup_click">Открыть всё за 500 ₽/мес ↗</a>
+        <a id="promoCtaLink" href="https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link&utm_campaign=modal_promo" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="promo_popup_click">Открыть всё за 500 ₽/мес ↗</a>
         <button type="button" class="btn btn-secondary btn-full" data-close-modal="promoModal">Посмотрю позже</button>
       </div>
     </div>
@@ -474,6 +506,7 @@
   </div>
 
   <script defer src="js/config.js"></script>
+  <script defer src="js/qr.js"></script>
   <script defer src="js/modals.js"></script>
   <script defer src="js/tour.js"></script>
   <script defer src="app.js"></script>

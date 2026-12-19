@@ -55,9 +55,9 @@ TIER_2_ID = "3988841"
 TIER_3_ID = "3979820"
 
 TIER_DEFAULTS = {
-    1: {"id": TIER_1_ID, "name": "Базовая библиотека", "price": 250},
-    2: {"id": TIER_2_ID, "name": "Всё включено + Лицензии", "price": 500},
-    3: {"id": TIER_3_ID, "name": "Максимальная поддержка", "price": 1000},
+    1: {"id": TIER_1_ID, "name": "Базовый уровень 1 ур.", "price": 250},
+    2: {"id": TIER_2_ID, "name": "Основной уровень 2 ур.", "price": 500},
+    3: {"id": TIER_3_ID, "name": "Доп. поддержка 3 ур.", "price": 1000},
 }
 
 SUB_LINKS = {
@@ -638,10 +638,6 @@ def make_clean_english_utm_tag(title_str, item_id="", alt_titles_cfg=None):
     return slug
 
 
-def make_ascii_vote_key(item_id):
-    return "v_" + re.sub(r'[^a-zA-Z0-9]', '', str(item_id or 'unknown'))
-
-
 def build_clean_utm_url(base_url, eng_metric_tag):
     if not base_url:
         base_url = f"https://boosty.to/{BLOG_NAME}"
@@ -968,7 +964,7 @@ def _extract_rub_amount(obj, *keys):
 
 
 def _extract_active_promo_for_level(lv, base_price):
-    """Извлекает активную скидку (процент и/или новую цену в RUB) из объекта уровня Boosty."""
+    """Извлекает активную скидку (новую цену в RUB, процент и timestamp окончания) из объекта уровня Boosty."""
     now_ts = int(time.time())
     promo_candidates = []
 
@@ -982,8 +978,8 @@ def _extract_active_promo_for_level(lv, base_price):
 
     best_price = 0
     best_percent = 0
+    best_end_ts = 0
 
-    # Прямое поле процента скидки на уровне
     for pct_key in ('discountPercent', 'salePercent', 'discount'):
         v = lv.get(pct_key)
         if isinstance(v, (int, float)) and 0 < v < 100:
@@ -999,29 +995,54 @@ def _extract_active_promo_for_level(lv, base_price):
         if end_ts > 0 and now_ts > end_ts:
             continue
 
-        pct = 0
-        for pk in ('discountPercent', 'percent', 'discount', 'salePercent', 'value'):
-            v = p.get(pk)
-            if isinstance(v, (int, float)) and 0 < v < 100:
-                pct = int(round(v))
+        # Проверяем вложенные объекты Boosty: p['discount'] и p['discounts'] (обычно period == 1)
+        sub_objects = [p]
+        if isinstance(p.get('discount'), dict):
+            sub_objects.insert(0, p['discount'])
+        if isinstance(p.get('discounts'), list):
+            d_list = [d for d in p['discounts'] if isinstance(d, dict)]
+            d_list.sort(key=lambda d: (0 if d.get('period') == 1 else 1, int(d.get('period') or 99)))
+            sub_objects.extend(d_list)
+
+        found_in_promo = False
+        for obj in sub_objects:
+            pct = 0
+            for pk in ('discountPercent', 'percent', 'discount', 'salePercent', 'value'):
+                v = obj.get(pk)
+                if isinstance(v, (int, float)) and 0 < v < 100:
+                    pct = int(round(v))
+                    break
+
+            promo_price = _extract_rub_amount(
+                obj,
+                'currencyNewPrices', 'currencyPrices', 'currencyDiscountPrices',
+                'newPrice', 'discountPrice', 'discountedPrice', 'salePrice', 'price'
+            )
+
+            if promo_price > 0 and (base_price <= 0 or promo_price < base_price):
+                if best_price == 0 or promo_price < best_price:
+                    best_price = promo_price
+                    if end_ts > 0:
+                        best_end_ts = end_ts
+                if base_price > promo_price:
+                    calc_pct = int(round((1.0 - (promo_price / float(base_price))) * 100))
+                    if 0 < calc_pct < 100:
+                        best_percent = max(best_percent, calc_pct)
+                if pct > 0:
+                    best_percent = max(best_percent, pct)
+                found_in_promo = True
+                break
+            elif pct > 0:
+                best_percent = max(best_percent, pct)
+                if end_ts > 0 and best_end_ts == 0:
+                    best_end_ts = end_ts
+                found_in_promo = True
                 break
 
-        promo_price = _extract_rub_amount(
-            p,
-            'currencyNewPrices', 'currencyPrices', 'currencyDiscountPrices',
-            'newPrice', 'discountPrice', 'discountedPrice', 'salePrice', 'price'
-        )
-        if promo_price > 0 and (base_price <= 0 or promo_price < base_price):
-            if best_price == 0 or promo_price < best_price:
-                best_price = promo_price
-            if base_price > promo_price:
-                calc_pct = int(round((1.0 - (promo_price / float(base_price))) * 100))
-                if 0 < calc_pct < 100:
-                    best_percent = max(best_percent, calc_pct)
-        elif pct > 0:
-            best_percent = max(best_percent, pct)
+        if found_in_promo and end_ts > 0 and best_end_ts == 0:
+            best_end_ts = end_ts
 
-    return best_price, best_percent
+    return best_price, best_percent, best_end_ts
 
 
 def fetch_boosty_subscription_levels():
@@ -1047,7 +1068,7 @@ def fetch_boosty_subscription_levels():
                 continue
 
             # Извлекаем возможную активную промо-скидку
-            promo_price, promo_percent = _extract_active_promo_for_level(lv, max(api_price, old_price))
+            promo_price, promo_percent, promo_end_ts = _extract_active_promo_for_level(lv, max(api_price, old_price))
 
             effective_price = api_price
             regular_price = old_price
@@ -1114,6 +1135,7 @@ def fetch_boosty_subscription_levels():
                 "discount_percent": discount_percent,
                 "has_discount": has_discount,
                 "discount_label": f"-{discount_percent}%" if has_discount else "",
+                "discount_end_ts": promo_end_ts if has_discount else 0,
                 "url": SUB_LINKS.get(t_num, f"https://boosty.to/{BLOG_NAME}/purchase/{lid}?ssource=DIRECT&share=subscription_link")
             }
     except Exception:
@@ -1133,6 +1155,7 @@ def fetch_boosty_subscription_levels():
                 "discount_percent": 0,
                 "has_discount": False,
                 "discount_label": "",
+                "discount_end_ts": 0,
                 "url": SUB_LINKS[t_num]
             })
     return tiers
@@ -1297,16 +1320,8 @@ def cleanup_old_media_cache(stats_data, catalog_items=None):
                     pass
 
 
-def load_previous_catalog_and_votes():
-    now = datetime.datetime.utcnow()
-    month_key = f"{now.year}_{now.month:02d}"
-    is_monthly_reset_window = (now.day == 1 and now.hour < 4)
-
+def load_previous_catalog():
     prev_items_map = {}
-    votes_map = {}
-    searches_map = {}
-    months_archive = {}
-
     if os.path.exists('data.json'):
         try:
             with open('data.json', 'r', encoding='utf-8') as f:
@@ -1317,121 +1332,7 @@ def load_previous_catalog_and_votes():
                             prev_items_map[str(item['id'])] = item
         except Exception:
             pass
-
-    if os.path.exists('votes.json'):
-        try:
-            with open('votes.json', 'r', encoding='utf-8') as f:
-                v_doc = json.load(f)
-                if isinstance(v_doc, dict):
-                    saved_month = str(v_doc.get('month') or '')
-                    months_archive = v_doc.get('months_archive', {})
-                    if not isinstance(months_archive, dict):
-                        months_archive = {}
-                    items_dict = v_doc.get('items', {})
-                    if saved_month and isinstance(items_dict, dict):
-                        months_archive[saved_month] = {
-                            "updated_at": v_doc.get("updated_at", ""),
-                            "total_votes_cast": v_doc.get("total_votes_cast", 0),
-                            "total_monthly_searches": v_doc.get("total_monthly_searches", 0),
-                            "items": items_dict
-                        }
-                    if saved_month == month_key and isinstance(items_dict, dict) and not is_monthly_reset_window:
-                        for iid, v_info in items_dict.items():
-                            if isinstance(v_info, dict):
-                                votes_map[str(iid)] = max(votes_map.get(str(iid), 0), int(v_info.get('votes') or 0))
-                                searches_map[str(iid)] = max(searches_map.get(str(iid), 0), int(v_info.get('monthly_searches') or 0))
-                            elif isinstance(v_info, (int, float)):
-                                votes_map[str(iid)] = max(votes_map.get(str(iid), 0), int(v_info))
-        except Exception:
-            pass
-
-    return prev_items_map, votes_map, searches_map, months_archive
-
-
-def fetch_current_votes_and_searches_for_id(item_id, fallback_votes=0, fallback_searches=0):
-    now = datetime.datetime.utcnow()
-    month_key = f"{now.year}_{now.month:02d}"
-    vote_ns = f"takayt_vitrina_{month_key}"
-    search_ns = f"takayt_search_{month_key}"
-    safe_key = make_ascii_vote_key(item_id)
-
-    is_reset = (now.day == 1 and now.hour < 4)
-    max_votes = 0 if is_reset else int(fallback_votes or 0)
-    max_searches = 0 if is_reset else int(fallback_searches or 0)
-
-    try:
-        v_data = fetch_json(f"https://api.counterapi.dev/v1/{vote_ns}/{safe_key}", timeout=4)
-        if isinstance(v_data, dict):
-            c = int(v_data.get('count') or v_data.get('value') or 0)
-            if c > max_votes:
-                max_votes = c
-    except Exception:
-        pass
-
-    try:
-        s_data = fetch_json(f"https://api.counterapi.dev/v1/{search_ns}/{safe_key}", timeout=4)
-        if isinstance(s_data, dict):
-            sc = int(s_data.get('count') or s_data.get('value') or 0)
-            if sc > max_searches:
-                max_searches = sc
-    except Exception:
-        pass
-
-    time.sleep(0.02)
-    return max_votes, max_searches
-
-
-def save_votes_json_file(catalog_items, months_archive):
-    now = datetime.datetime.utcnow()
-    month_key = f"{now.year}_{now.month:02d}"
-    namespace = f"takayt_vitrina_{month_key}"
-
-    items_payload = {}
-    total_votes_sum = 0
-    total_searches_sum = 0
-
-    sorted_items = sorted(
-        catalog_items,
-        key=lambda x: (int(x.get('votes') or 0), int(x.get('monthly_searches') or 0)),
-        reverse=True
-    )
-
-    for rank, item in enumerate(sorted_items, 1):
-        iid = str(item.get('id', ''))
-        v_count = int(item.get('votes') or 0)
-        s_count = int(item.get('monthly_searches') or 0)
-        total_votes_sum += v_count
-        total_searches_sum += s_count
-        items_payload[iid] = {
-            "title": item.get("title", ""),
-            "metric_tag": item.get("metric_tag", ""),
-            "month": month_key,
-            "votes": v_count,
-            "monthly_searches": s_count,
-            "rank": rank if v_count > 0 else 0,
-            "tier_level": item.get("tier_level", 1),
-            "updated_at": item.get("last_update", "")
-        }
-
-    months_archive[month_key] = {
-        "updated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "total_votes_cast": total_votes_sum,
-        "total_monthly_searches": total_searches_sum,
-        "items": items_payload
-    }
-
-    votes_doc = {
-        "month": month_key,
-        "updated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "namespace": namespace,
-        "total_votes_cast": total_votes_sum,
-        "total_monthly_searches": total_searches_sum,
-        "items": items_payload,
-        "months_archive": months_archive
-    }
-
-    with open('votes.json', 'w', encoding='utf-8') as f:
-        json.dump(votes_doc, f, ensure_ascii=False, indent=2)
+    return prev_items_map
 
 
 def update_missing_searches_file(catalog_items, alt_titles_cfg=None):
@@ -1946,13 +1847,26 @@ def detect_post_tier_strict(post):
         return {"name": "Базовый уровень 1 ур. 250 ₽", "level": 1, "is_free": False}
     if sub_id == TIER_2_ID:
         return {"name": "Основной уровень 2 ур. 500 ₽", "level": 2, "is_free": False}
+    if sub_id == TIER_3_ID:
+        return {"name": "Доп. поддержка 3 ур. 1000 ₽", "level": 3, "is_free": False}
 
     ref_sub_price = max(sub_price, sub_old_price)
+    is_tier_3 = (
+        '3 ур' in sub_name
+        or 'доп.поддержка' in sub_name
+        or 'доп поддержка' in sub_name
+        or 'максимальн' in sub_name
+        or ref_sub_price >= 750
+        or direct_price >= 750
+    )
+    if is_tier_3:
+        return {"name": "Доп. поддержка 3 ур. 1000 ₽", "level": 3, "is_free": False}
+
     is_tier_2 = (
         'основной уровень' in sub_name
         or '2 ур' in sub_name
-        or (450 <= ref_sub_price <= 700)
-        or (450 <= direct_price <= 700)
+        or (380 <= ref_sub_price < 750)
+        or (380 <= direct_price < 750)
     )
     if is_tier_2:
         return {"name": "Основной уровень 2 ур. 500 ₽", "level": 2, "is_free": False}
@@ -2296,7 +2210,7 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
     if not bundles_list:
         return [], {}
 
-    prev_items_map, previous_votes, previous_searches, months_archive = load_previous_catalog_and_votes()
+    prev_items_map = load_previous_catalog()
     all_blog_posts = get_all_blog_posts()
     posts_by_id = {str(p.get('id')).strip(): p for p in all_blog_posts if isinstance(p, dict) and p.get('id')}
     global_first_post_id = all_blog_posts[0].get('id') if all_blog_posts else None
@@ -2386,8 +2300,8 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
 
         stats_a = analyze_posts_stats(matched_posts, created_ts, eng_metric_tag, clean_title, alt_titles_cfg)
         detected_level = stats_a["level"]
-        if not matched_posts and prev_item.get('tier_level') == 2:
-            detected_level = 2
+        if not matched_posts and prev_item.get('tier_level') in (2, 3):
+            detected_level = int(prev_item.get('tier_level'))
 
         latest_post_id = (
             (matched_posts[0].get('id') if matched_posts and matched_posts[0].get('id') else '')
@@ -2423,11 +2337,13 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
         real_free_posts_count = stats_a["free_posts_count"] if all_posts_list else len(free_posts_list)
         real_paid_posts_count = max(0, real_posts_count - real_free_posts_count)
 
-        tier_name = "Основной уровень 2 ур. 500 ₽" if detected_level == 2 else "Базовый уровень 1 ур. 250 ₽"
-        sub_link = SUB_LINKS[2] if detected_level == 2 else SUB_LINKS[1]
-        votes_count, monthly_searches_count = fetch_current_votes_and_searches_for_id(
-            bundle_id, previous_votes.get(bundle_id, 0), previous_searches.get(bundle_id, 0)
-        )
+        tier_names_map = {
+            1: "Базовый уровень 1 ур. 250 ₽",
+            2: "Основной уровень 2 ур. 500 ₽",
+            3: "Доп. поддержка 3 ур. 1000 ₽"
+        }
+        tier_name = tier_names_map.get(detected_level, tier_names_map[1])
+        sub_link = SUB_LINKS.get(detected_level, SUB_LINKS[1])
 
         all_post_tags = []
         for mp in matched_posts[:6]:
@@ -2452,7 +2368,6 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
             "id": bundle_id,
             "metric_tag": eng_metric_tag,
             "utm_campaign": eng_metric_tag,
-            "vote_key": make_ascii_vote_key(bundle_id),
             "title": clean_title,
             "alt_titles": alt_titles_list,
             "image": cover,
@@ -2476,7 +2391,6 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
             "week_post_link": stats_a["week_post_link"] or build_clean_utm_url(raw_latest_post_url, eng_metric_tag),
             "has_free": has_free,
             "free_text": free_text,
-            "free_posts": free_posts_list,
             "all_posts": all_posts_list,
             "genres": genres,
             "last_update": datetime.datetime.fromtimestamp(updated_ts).strftime("%d/%m/%Y"),
@@ -2490,9 +2404,7 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
             "free_post_id": free_post_id,
             "free_post_link": build_clean_utm_url(raw_free_post_url, eng_metric_tag),
             "sub_link": build_clean_utm_url(sub_link, eng_metric_tag),
-            "link": build_clean_utm_url(feed_link, eng_metric_tag),
-            "votes": votes_count,
-            "monthly_searches": monthly_searches_count
+            "link": build_clean_utm_url(feed_link, eng_metric_tag)
         })
 
     for custom in extra_cfg.get("custom_tags", []):
@@ -2554,9 +2466,7 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
         real_free_posts_count = stats_a["free_posts_count"] if all_posts_list else len(free_posts_list)
         real_paid_posts_count = max(0, real_posts_count - real_free_posts_count)
 
-        votes_count, monthly_searches_count = fetch_current_votes_and_searches_for_id(
-            custom_id, previous_votes.get(custom_id, 0), previous_searches.get(custom_id, 0)
-        )
+
         genres, content_type, internet_chapters = detect_genres_type_and_internet_chapters(
             c_title, overrides_dict, prev_item=prev_item, voiced_chapters=total_chapters,
             alt_titles_cfg=alt_titles_cfg
@@ -2574,7 +2484,6 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
             "id": custom_id,
             "metric_tag": eng_metric_tag,
             "utm_campaign": eng_metric_tag,
-            "vote_key": make_ascii_vote_key(custom_id),
             "title": c_title,
             "alt_titles": alt_titles_list,
             "image": c_image,
@@ -2598,26 +2507,23 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
             "week_post_link": stats_a["week_post_link"] or build_clean_utm_url(raw_latest_post_url, eng_metric_tag),
             "has_free": has_free,
             "free_text": stats_a["free_text"],
-            "free_posts": free_posts_list,
             "all_posts": all_posts_list,
             "genres": genres,
             "last_update": datetime.datetime.fromtimestamp(updated_ts).strftime("%d/%m/%Y"),
             "timestamp": updated_ts,
             "created_ts": stats_a["oldest_ts"],
             "is_1_to_n": bool(stats_a["started_1"]),
-            "tier": "Основной уровень 2 ур. 500 ₽",
-            "tier_level": 2,
+            "tier": tier_names_map.get(max(stats_a["level"], int(custom.get("tier_level") or 2)), tier_names_map[2]),
+            "tier_level": max(stats_a["level"], int(custom.get("tier_level") or 2)),
             "latest_post_id": latest_post_id,
             "latest_post_link": build_clean_utm_url(raw_latest_post_url, eng_metric_tag),
             "free_post_id": free_post_id,
             "free_post_link": build_clean_utm_url(raw_free_post_url, eng_metric_tag),
-            "sub_link": build_clean_utm_url(SUB_LINKS[2], eng_metric_tag),
-            "link": build_clean_utm_url(c_link, eng_metric_tag),
-            "votes": votes_count,
-            "monthly_searches": monthly_searches_count
+            "sub_link": build_clean_utm_url(SUB_LINKS.get(max(stats_a["level"], int(custom.get("tier_level") or 2)), SUB_LINKS[2]), eng_metric_tag),
+            "link": build_clean_utm_url(c_link, eng_metric_tag)
         })
 
-    return result, months_archive
+    return result
 
 
 if __name__ == '__main__':
@@ -2626,7 +2532,7 @@ if __name__ == '__main__':
     special_cfg = load_special_titles()
     alt_titles_cfg = load_alt_titles()
 
-    data, months_archive = process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg)
+    data = process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg)
     save_type_overrides(overrides_dict, alt_titles_cfg)
 
     if data and len(data) > 5:
@@ -2635,8 +2541,7 @@ if __name__ == '__main__':
         with open('stats.json', 'w', encoding='utf-8') as f:
             json.dump(stats_data, f, ensure_ascii=False, indent=2)
         with open('data.json', 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        save_votes_json_file(data, months_archive)
+            json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
         update_missing_searches_file(data, alt_titles_cfg)
         print(f"Успешно обновлено {len(data)} тайтлов. ТГ-постов: {len(stats_data.get('tg_news', []))}, YouTube: {len(stats_data.get('yt_videos', []))}.")
     else:
@@ -2651,8 +2556,8 @@ if __name__ == '__main__':
         if cached_catalog:
             attach_donation_goals_to_catalog(cached_catalog, stats_data.get('goals', []), alt_titles_cfg)
             with open('data.json', 'w', encoding='utf-8') as f:
-                json.dump(cached_catalog, f, ensure_ascii=False, indent=2)
+                json.dump(cached_catalog, f, ensure_ascii=False, separators=(',', ':'))
         with open('stats.json', 'w', encoding='utf-8') as f:
             json.dump(stats_data, f, ensure_ascii=False, indent=2)
         update_missing_searches_file(cached_catalog, alt_titles_cfg)
-        print("Использован кэш data.json и votes.json; обновлены stats.json и missing_searches.json (Fallback).")
+        print("Использован кэш data.json; обновлены stats.json и missing_searches.json (Fallback).")

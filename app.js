@@ -54,7 +54,9 @@
     modalShelfMode: "week",
     renderedCount: 0,
     filteredCache: [],
-    referenceNow: Date.now()
+    referenceNow: Date.now(),
+    qrTier: 2,
+    qrOpen: false
   };
 
   let searchDebounceTimer = null;
@@ -352,7 +354,7 @@
             <div class="recent-mini-title">${C.escapeHtml(item.title)}</div>
             <div class="recent-mini-btns">
               <button type="button" class="recent-btn-ch" data-open-chapters="${item.id}">Главы</button>
-              <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, item.title))}" target="_blank" rel="noopener noreferrer" class="recent-btn-sub" data-ym-event="${tierObj.ymEvent}">${C.escapeHtml(subText)}</a>
+              <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, item.metric_tag || item.title))}" target="_blank" rel="noopener noreferrer" class="recent-btn-sub" data-ym-event="${tierObj.ymEvent}">${C.escapeHtml(subText)}</a>
             </div>
           </div>
         </div>
@@ -382,48 +384,147 @@
     return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
   }
 
+  function hslToRgb(h, s, l) {
+    const s1 = s / 100, l1 = l / 100;
+    const c = (1 - Math.abs(2 * l1 - 1)) * s1;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l1 - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+
+  function getContrastTextColor(h, s, l) {
+    const [r, g, b] = hslToRgb(h, s, l).map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return lum > 0.42 ? "#14111B" : "#FFFFFF";
+  }
+
+  function updateThemeMetaColor(color) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && color) meta.setAttribute("content", color);
+  }
+
   function applyCustomColor(hex) {
     const root = document.documentElement;
     const resetBtn = document.getElementById("rgbResetBtn");
     const input = document.getElementById("rgbColorInput");
+    const isDark = root.getAttribute("data-theme") !== "light";
+
     if (!hex) {
-      ["--accent", "--accent-hover", "--accent-soft", "--accent-glow", "--bg-page", "--bg-card", "--bg-elevated", "--bg-hover", "--border-strong", "--ambient-1", "--ambient-2"].forEach((v) => root.style.removeProperty(v));
+      [
+        "--accent", "--accent-hover", "--accent-contrast", "--accent-soft", "--accent-glow",
+        "--bg-page", "--bg-card", "--bg-elevated", "--bg-hover", "--bg-glass",
+        "--border-strong", "--ambient-1", "--ambient-2"
+      ].forEach((v) => root.style.removeProperty(v));
       if (resetBtn) resetBtn.style.display = "none";
+      if (input) input.value = isDark ? "#9d6bff" : "#7c3aed";
+      updateThemeMetaColor(isDark ? "#0E0B14" : "#F7F5FC");
+      renderPcQrWidget();
       return;
     }
+
     if (input) input.value = hex;
     if (resetBtn) resetBtn.style.display = "inline-flex";
 
-    const { h, s } = hexToHsl(hex);
-    const sat = Math.max(45, Math.min(92, s));
-    const isDark = root.getAttribute("data-theme") !== "light";
+    const { h, s, l } = hexToHsl(hex);
+    const isAchromatic = s < 12 || l <= 8 || l >= 92;
 
-    root.style.setProperty("--accent", hex);
-    root.style.setProperty("--accent-hover", `hsl(${h}, ${sat}%, ${isDark ? 68 : 44}%)`);
-    root.style.setProperty("--accent-soft", `hsla(${h}, ${sat}%, 58%, 0.14)`);
-    root.style.setProperty("--accent-glow", `hsla(${h}, ${sat}%, 58%, 0.30)`);
-    root.style.setProperty("--border-strong", `hsla(${h}, ${sat}%, 60%, 0.32)`);
-    root.style.setProperty("--ambient-1", `hsla(${h}, ${sat}%, 56%, 0.65)`);
-    root.style.setProperty("--ambient-2", `hsla(${(h + 24) % 360}, ${sat}%, 60%, 0.55)`);
+    if (isAchromatic) {
+      // Чистый монохром для чёрного, белого и серого (без паразитного красного оттенка и без сливания текста)
+      if (isDark) {
+        const accentL = l > 50 ? 94 : 86;
+        const hoverL = l > 50 ? 84 : 76;
+        root.style.setProperty("--accent", `hsl(240, 8%, ${accentL}%)`);
+        root.style.setProperty("--accent-hover", `hsl(240, 8%, ${hoverL}%)`);
+        root.style.setProperty("--accent-contrast", "#121218");
+        root.style.setProperty("--accent-soft", "rgba(255, 255, 255, 0.11)");
+        root.style.setProperty("--accent-glow", "rgba(255, 255, 255, 0.22)");
+        root.style.setProperty("--border-strong", "rgba(255, 255, 255, 0.24)");
+        root.style.setProperty("--ambient-1", "rgba(210, 210, 224, 0.30)");
+        root.style.setProperty("--ambient-2", "rgba(155, 155, 175, 0.24)");
+        root.style.setProperty("--bg-page", "#0B0B0E");
+        root.style.setProperty("--bg-card", "rgba(20, 20, 25, 0.86)");
+        root.style.setProperty("--bg-elevated", "rgba(31, 31, 38, 0.92)");
+        root.style.setProperty("--bg-hover", "rgba(44, 44, 54, 0.96)");
+        root.style.setProperty("--bg-glass", "rgba(18, 18, 23, 0.92)");
+        updateThemeMetaColor("#0B0B0E");
+      } else {
+        const accentL = l < 50 ? 12 : 24;
+        const hoverL = l < 50 ? 22 : 34;
+        root.style.setProperty("--accent", `hsl(240, 8%, ${accentL}%)`);
+        root.style.setProperty("--accent-hover", `hsl(240, 8%, ${hoverL}%)`);
+        root.style.setProperty("--accent-contrast", "#FFFFFF");
+        root.style.setProperty("--accent-soft", "rgba(24, 24, 32, 0.09)");
+        root.style.setProperty("--accent-glow", "rgba(24, 24, 32, 0.18)");
+        root.style.setProperty("--border-strong", "rgba(24, 24, 32, 0.24)");
+        root.style.setProperty("--ambient-1", "rgba(120, 120, 138, 0.25)");
+        root.style.setProperty("--ambient-2", "rgba(160, 160, 178, 0.22)");
+        root.style.setProperty("--bg-page", "#F5F5F7");
+        root.style.setProperty("--bg-card", "rgba(255, 255, 255, 0.94)");
+        root.style.setProperty("--bg-elevated", "#EAEAEF");
+        root.style.setProperty("--bg-hover", "#DFDFE7");
+        root.style.setProperty("--bg-glass", "rgba(250, 250, 253, 0.94)");
+        updateThemeMetaColor("#F5F5F7");
+      }
+      renderPcQrWidget();
+      return;
+    }
+
+    // Мягкое сглаживание кислотных/токсичных цветов и гарантия читаемого контраста
+    const isBrightHue = h >= 42 && h <= 165;
+    const softSat = Math.max(42, Math.min(isBrightHue ? 64 : 74, s));
+    const accentL = isDark
+      ? (isBrightHue ? Math.max(52, Math.min(62, l)) : Math.max(58, Math.min(68, l)))
+      : (isBrightHue ? Math.max(33, Math.min(41, l)) : Math.max(40, Math.min(49, l)));
+    const hoverL = isDark ? Math.min(76, accentL + 7) : Math.max(28, accentL - 7);
+    const contrast = getContrastTextColor(h, softSat, accentL);
+
+    root.style.setProperty("--accent", `hsl(${h}, ${softSat}%, ${accentL}%)`);
+    root.style.setProperty("--accent-hover", `hsl(${h}, ${softSat}%, ${hoverL}%)`);
+    root.style.setProperty("--accent-contrast", contrast);
+    root.style.setProperty("--accent-soft", `hsla(${h}, ${softSat}%, ${isDark ? 58 : 48}%, ${isDark ? 0.15 : 0.11})`);
+    root.style.setProperty("--accent-glow", `hsla(${h}, ${softSat}%, ${isDark ? 58 : 48}%, 0.26)`);
+    root.style.setProperty("--border-strong", `hsla(${h}, ${softSat}%, ${isDark ? 60 : 46}%, 0.30)`);
+    root.style.setProperty("--ambient-1", `hsla(${h}, ${Math.min(60, softSat)}%, 54%, ${isDark ? 0.55 : 0.40})`);
+    root.style.setProperty("--ambient-2", `hsla(${(h + 24) % 360}, ${Math.min(58, softSat)}%, 58%, ${isDark ? 0.45 : 0.34})`);
 
     if (isDark) {
-      root.style.setProperty("--bg-page", `hsl(${h}, ${Math.min(35, sat)}%, 5.5%)`);
-      root.style.setProperty("--bg-card", `hsla(${h}, ${Math.min(32, sat)}%, 10.5%, 0.82)`);
-      root.style.setProperty("--bg-elevated", `hsla(${h}, ${Math.min(30, sat)}%, 16%, 0.88)`);
-      root.style.setProperty("--bg-hover", `hsla(${h}, ${Math.min(30, sat)}%, 22%, 0.94)`);
+      const bgSat = Math.min(26, Math.round(softSat * 0.4));
+      root.style.setProperty("--bg-page", `hsl(${h}, ${bgSat}%, 6%)`);
+      root.style.setProperty("--bg-card", `hsla(${h}, ${bgSat}%, 11%, 0.84)`);
+      root.style.setProperty("--bg-elevated", `hsla(${h}, ${Math.max(14, bgSat - 2)}%, 16%, 0.90)`);
+      root.style.setProperty("--bg-hover", `hsla(${h}, ${Math.max(14, bgSat - 2)}%, 22%, 0.95)`);
+      root.style.setProperty("--bg-glass", `hsla(${h}, ${bgSat}%, 10%, 0.90)`);
     } else {
-      root.style.setProperty("--bg-page", `hsl(${h}, ${Math.min(45, sat)}%, 97%)`);
-      root.style.setProperty("--bg-card", `rgba(255, 255, 255, 0.91)`);
-      root.style.setProperty("--bg-elevated", `hsl(${h}, ${Math.min(38, sat)}%, 93%)`);
-      root.style.setProperty("--bg-hover", `hsl(${h}, ${Math.min(38, sat)}%, 89%)`);
+      const bgSat = Math.min(34, Math.round(softSat * 0.5));
+      root.style.setProperty("--bg-page", `hsl(${h}, ${bgSat}%, 97%)`);
+      root.style.setProperty("--bg-card", `rgba(255, 255, 255, 0.92)`);
+      root.style.setProperty("--bg-elevated", `hsl(${h}, ${Math.max(16, bgSat - 4)}%, 93%)`);
+      root.style.setProperty("--bg-hover", `hsl(${h}, ${Math.max(16, bgSat - 4)}%, 89%)`);
+      root.style.setProperty("--bg-glass", `hsla(${h}, ${bgSat}%, 98%, 0.92)`);
     }
+    renderPcQrWidget();
   }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     C.setText("themeToggleBtn", theme === "dark" ? "Тёмная" : "Светлая");
     const savedColor = localStorage.getItem(C.CUSTOM_COLOR_KEY);
-    if (savedColor) applyCustomColor(savedColor);
+    if (savedColor) {
+      applyCustomColor(savedColor);
+    } else {
+      updateThemeMetaColor(theme === "dark" ? "#0E0B14" : "#F7F5FC");
+      renderPcQrWidget();
+    }
   }
 
   function toggleTheme() {
@@ -543,7 +644,7 @@
     const fb = document.getElementById("heroAvatarFallback");
     if (!img || !fb) return;
 
-    const candidates = ["media_cache/avatar.png", "media_cache/avatar.jpg", avatarUrl, "avatar.png", "avatar.jpg"].filter(Boolean);
+    const candidates = [avatarUrl, "media_cache/avatar.png", "media_cache/avatar.jpg"].filter(Boolean);
     let idx = 0;
     function tryNext() {
       if (idx >= candidates.length) {
@@ -651,8 +752,40 @@
     const safeImg = (raw.image && !String(raw.image).includes("via.placeholder.com")) ? raw.image : C.PLACEHOLDER_SVG;
     const remoteImg = (raw.remote_image && !String(raw.remote_image).includes("via.placeholder.com")) ? raw.remote_image : "";
 
+    const metricTag = C.translitSlug(raw.metric_tag || raw.utm_campaign || title);
+    const normalizedPosts = posts.map((p) => {
+      const directPostUrl = p.link || p.url || (p.post_id ? `${C.BLOG_URL}/posts/${p.post_id}` : fallbackUrl);
+      const safePostTitle = resolveOriginalTitle(p.title || title);
+      return {
+        title: safePostTitle,
+        range: p.range || "",
+        start_ch: Number(p.start_ch || 0),
+        end_ch: Number(p.end_ch || 0),
+        url: directPostUrl,
+        date: p.date || updatedStr,
+        is_free: Boolean(p.is_free),
+        is_recent: p.ts ? (state.referenceNow - Number(p.ts) * 1000) <= 7 * 86400000 : false,
+        tier: C.parseTierSafe({ tier_level: p.tier_level || p.tier || tier })
+      };
+    });
+
+    const paidTiersSet = new Set();
+    normalizedPosts.forEach((p) => {
+      if (!p.is_free && p.tier >= 1 && p.tier <= 3) paidTiersSet.add(p.tier);
+    });
+    if (paidTiersSet.size === 0 && paidCh > 0) paidTiersSet.add(tier);
+    const paidTiers = Array.from(paidTiersSet).sort((a, b) => a - b);
+    const minPaidTier = paidTiers.length > 0 ? paidTiers[0] : tier;
+    const maxPaidTier = paidTiers.length > 0 ? paidTiers[paidTiers.length - 1] : tier;
+    const minTierCfg = state.tiers.find((t) => t.tier === minPaidTier) || tierCfg;
+    const maxTierCfg = state.tiers.find((t) => t.tier === maxPaidTier) || tierCfg;
+    const minPaidPrice = minTierCfg ? minTierCfg.price : price;
+    const maxPaidPrice = maxTierCfg ? maxTierCfg.price : price;
+    const hasTier3 = tier === 3 || paidTiers.includes(3);
+
     return {
       id: raw.id || idx,
+      metric_tag: metricTag,
       title,
       alt_titles: altTitles,
       type: typeKey,
@@ -663,6 +796,9 @@
       remote_image: remoteImg,
       url: fallbackUrl,
       tier,
+      paid_tiers: paidTiers,
+      min_paid_price: minPaidPrice,
+      max_paid_price: maxPaidPrice,
       price,
       old_price: oldPrice,
       discount,
@@ -674,7 +810,8 @@
       updated: updatedStr,
       updatedTs,
       createdTs,
-      is_license: Boolean(raw.is_license || tier === 2),
+      is_license: Boolean(raw.is_license || tier === 2 || paidTiers.includes(2)),
+      has_tier3: hasTier3,
       is_frozen: isFrozen,
       is_romance: isRomance,
       is_completed: isCompleted,
@@ -686,19 +823,7 @@
       week_chapters_count: C.extractChapterSpan(raw.week_range || raw.latest_range),
       month_range: totalCh > 0 ? `1-${totalCh} гл.` : (raw.latest_range || "1 гл."),
       donation_goal: raw.donation_goal || null,
-      all_posts: posts.map((p) => {
-        const directPostUrl = p.link || p.url || (p.post_id ? `${C.BLOG_URL}/posts/${p.post_id}` : fallbackUrl);
-        const safePostTitle = resolveOriginalTitle(p.title || title);
-        return {
-          title: safePostTitle,
-          range: p.range || "",
-          url: directPostUrl,
-          date: p.date || updatedStr,
-          is_free: Boolean(p.is_free),
-          is_recent: p.ts ? (state.referenceNow - Number(p.ts) * 1000) <= 7 * 86400000 : false,
-          tier: C.parseTierSafe({ tier_level: p.tier_level || p.tier || tier })
-        };
-      })
+      all_posts: normalizedPosts
     };
   }
 
@@ -823,6 +948,7 @@
         discount_percent: hasDiscount ? discountPct : 0,
         has_discount: hasDiscount,
         discount,
+        discount_end_ts: hasDiscount ? Number(found.discount_end_ts || 0) : 0,
         url: found.url || def.url
       };
     });
@@ -831,6 +957,7 @@
   function updateAccessTabTierPrices() {
     const t1 = state.tiers.find((t) => t.tier === 1);
     const t2 = state.tiers.find((t) => t.tier === 2);
+    const t3 = state.tiers.find((t) => t.tier === 3);
 
     const updateTab = (accessKey, tierObj, labelPrefix, badgeId) => {
       const btn = document.querySelector(`#accessTabs .access-tab[data-access="${accessKey}"]`);
@@ -844,6 +971,7 @@
 
     updateTab("tier1", t1, "1 уровень", "cntTier1");
     updateTab("tier2", t2, "2 уровень", "cntTier2");
+    updateTab("tier3", t3, "3 уровень", "cntTier3");
   }
 
   function renderTiers() {
@@ -851,8 +979,9 @@
     if (!grid) return;
 
     grid.innerHTML = state.tiers.map((t) => {
+      const daysLeft = C.formatDiscountDaysLeft(t.discount_end_ts);
       const disc = t.has_discount
-        ? `<span class="tariff-discount">Скидка ${C.escapeHtml(t.discount)}</span>`
+        ? `<span class="tariff-discount">Скидка ${C.escapeHtml(t.discount)}${daysLeft ? ` • ${daysLeft}` : ""}</span>`
         : "";
       const priceRowHtml = t.has_discount
         ? `<div class="tariff-price-row">
@@ -863,6 +992,7 @@
       const btnLabel = t.tier === 2
         ? `Открыть все тайтлы • ${t.price} ₽/мес`
         : `Открыть • ${t.price} ₽/мес`;
+      const tierBuyUrl = C.buildUtmUrl(t.url, t.utmTag || `tier_${t.tier}_buy`);
 
       return `
         <div class="tariff-card ${t.featured ? "is-featured" : ""} ${t.has_discount ? "has-discount" : ""}" data-tier-card="${t.tier}">
@@ -878,7 +1008,7 @@
           </div>
           <p class="tariff-desc">${C.escapeHtml(t.desc)}</p>
           ${priceRowHtml}
-          <a href="${C.escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="btn tariff-cta" data-ym-event="${t.ymEvent}">
+          <a href="${C.escapeHtml(tierBuyUrl)}" target="_blank" rel="noopener noreferrer" class="btn tariff-cta" data-ym-event="${t.ymEvent}">
             ${C.escapeHtml(btnLabel)}
           </a>
         </div>
@@ -886,6 +1016,7 @@
     }).join("");
 
     updateAccessTabTierPrices();
+    renderPcQrWidget();
   }
 
   function populateHeaderAndStats() {
@@ -932,8 +1063,9 @@
 
     C.setText("cntAll", total);
     C.setText("cntFree", state.catalog.filter((i) => i.free_chapters > 0).length);
-    C.setText("cntTier1", state.catalog.filter((i) => i.tier === 1).length);
-    C.setText("cntTier2", state.catalog.filter((i) => i.tier === 2).length);
+    C.setText("cntTier1", state.catalog.filter((i) => i.tier === 1 || i.paid_tiers.includes(1)).length);
+    C.setText("cntTier2", state.catalog.filter((i) => i.tier === 2 || i.paid_tiers.includes(2)).length);
+    C.setText("cntTier3", state.catalog.filter((i) => i.has_tier3).length);
 
     const refDate = new Date(state.referenceNow);
     const months = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
@@ -1039,7 +1171,7 @@
     } else {
       recordRecentViewed(item.id);
       C.trackEvent("click_boosty_post", { title: item.title });
-      window.open(C.buildUtmUrl(item.week_post_link, item.title), "_blank", "noopener,noreferrer");
+      window.open(C.buildUtmUrl(item.week_post_link, item.metric_tag || item.title), "_blank", "noopener,noreferrer");
     }
   }
 
@@ -1068,8 +1200,9 @@
     const q = state.search.trim().toLowerCase();
     const list = state.catalog.filter((item) => {
       if (state.access === "free" && item.free_chapters <= 0) return false;
-      if (state.access === "tier1" && item.tier !== 1) return false;
-      if (state.access === "tier2" && item.tier !== 2) return false;
+      if (state.access === "tier1" && item.tier !== 1 && !item.paid_tiers.includes(1)) return false;
+      if (state.access === "tier2" && item.tier !== 2 && !item.paid_tiers.includes(2)) return false;
+      if (state.access === "tier3" && !item.has_tier3) return false;
       if (state.type !== "all" && item.type !== state.type) return false;
 
       if (state.genres.length > 0) {
@@ -1081,6 +1214,7 @@
       if (state.special === "romance" && !item.is_romance) return false;
       if (state.special === "frozen" && !item.is_frozen) return false;
       if (state.special === "license" && !item.is_license) return false;
+      if (state.special === "tier3" && !item.has_tier3) return false;
 
       if (state.tasteTags.length > 0) {
         const itemAllTags = [...item.tags, ...item.hidden_tags].map((x) => String(x).toLowerCase());
@@ -1112,7 +1246,7 @@
     const cur = Math.max(0, Number(dg.current || 0));
     const target = Math.max(1, Number(dg.target || 1));
     const pct = Math.min(100, Math.round((cur / target) * 100));
-    const donateUrl = C.buildUtmUrl(buildGoalDonateUrl(dg), item.title);
+    const donateUrl = C.buildUtmUrl(buildGoalDonateUrl(dg), item.metric_tag || item.title);
     const sumText = `${cur.toLocaleString("ru-RU")} / ${target.toLocaleString("ru-RU")} ₽`;
 
     return `
@@ -1137,6 +1271,7 @@
     if (item.is_frozen) cls.push("card-frozen");
     else if (item.is_completed) cls.push("card-completed");
     else if (item.is_romance) cls.push("card-romance");
+    else if (item.has_tier3) cls.push("card-tier3");
     else if (item.is_license) cls.push("card-license");
 
     card.className = cls.join(" ");
@@ -1147,7 +1282,8 @@
     if (item.is_frozen) badgesArr.push(`<span class="card-badge badge-frozen">❄ Заморожен</span>`);
     if (item.is_completed) badgesArr.push(`<span class="card-badge badge-completed">🔥 Завершён</span>`);
     if (item.is_romance) badgesArr.push(`<span class="card-badge badge-romance">🌸 Романтика</span>`);
-    if (item.is_license) badgesArr.push(`<span class="card-badge badge-license">👑 2 ур. Лицензия</span>`);
+    if (item.has_tier3) badgesArr.push(`<span class="card-badge badge-tier3">💎 3 ур.</span>`);
+    else if (item.is_license) badgesArr.push(`<span class="card-badge badge-license">👑 2 ур. Лицензия</span>`);
     const badgesHtml = badgesArr.join("");
 
     const firstTag = item.tags[0] ? ` • ${C.escapeHtml(item.tags[0])}` : "";
@@ -1159,9 +1295,12 @@
 
     const donateHtml = buildCardDonateHtml(item);
 
-    const priceHtml = item.has_discount
-      ? `${item.price} ₽ <span class="btn-discount-tag">${C.escapeHtml(item.discount)}</span>`
-      : `${item.price} ₽`;
+    const isMultiTier = Array.isArray(item.paid_tiers) && item.paid_tiers.length > 1 && item.max_paid_price > item.min_paid_price;
+    const priceHtml = isMultiTier
+      ? `от ${item.min_paid_price} ₽${item.has_discount ? ` <span class="btn-discount-tag">${C.escapeHtml(item.discount)}</span>` : ""}`
+      : (item.has_discount
+          ? `<span class="btn-old-price">${item.old_price} ₽</span> ${item.price} ₽ <span class="btn-discount-tag">${C.escapeHtml(item.discount)}</span>`
+          : `${item.price} ₽`);
 
     const btnsHtml = hasFree
       ? `<button type="button" class="btn card-btn card-btn-free" data-open-free="${item.id}">Смотреть бесплатно</button>
@@ -1428,8 +1567,79 @@
     });
   }
 
+  /* -------------------- PC CORNER DYNAMIC QR WIDGET -------------------- */
+  function renderPcQrWidget() {
+    const widget = document.getElementById("pcQrWidget");
+    const box = document.getElementById("pcQrCodeBox");
+    if (!widget || !box) return;
+
+    const tierObj = state.tiers.find((t) => Number(t.tier) === Number(state.qrTier)) || state.tiers[1] || state.tiers[0];
+    if (!tierObj) return;
+
+    const qrUrl = C.buildUtmUrl(tierObj.url, `qr_tier_${tierObj.tier}`);
+
+    // Обновляем активную вкладку уровня в виджете
+    document.querySelectorAll("#pcQrTabs .pc-qr-tab").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.qrTier) === Number(tierObj.tier));
+    });
+
+    C.setText("pcQrTierTitle", tierObj.title);
+
+    const priceEl = document.getElementById("pcQrPriceLine");
+    if (priceEl) {
+      if (tierObj.has_discount && tierObj.old_price > tierObj.price) {
+        priceEl.innerHTML = `<span class="tariff-old-price">${tierObj.old_price} ₽</span> <strong>${tierObj.price} ₽/мес</strong> <span class="tariff-discount">${C.escapeHtml(tierObj.discount)}</span>`;
+      } else {
+        priceEl.innerHTML = `<strong>${tierObj.price} ₽/мес</strong>`;
+      }
+    }
+
+    const linkEl = document.getElementById("pcQrOpenLink");
+    if (linkEl) {
+      linkEl.href = qrUrl;
+      linkEl.textContent = `Оформить • ${tierObj.price} ₽ ↗`;
+    }
+
+    if (window.TakaQR && typeof window.TakaQR.renderSvg === "function") {
+      const computedAccent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#7C3AED";
+      box.innerHTML = window.TakaQR.renderSvg(qrUrl, {
+        fg: "#1D162E",
+        bg: "#FFFFFF",
+        accent: computedAccent
+      });
+    }
+  }
+
+  function setPcQrOpen(open) {
+    if (window.innerWidth <= 768) open = false;
+    state.qrOpen = Boolean(open);
+    const widget = document.getElementById("pcQrWidget");
+    const toggleBtn = document.getElementById("pcQrToggleBtn");
+    if (widget) {
+      widget.classList.toggle("is-open", state.qrOpen);
+      widget.setAttribute("aria-hidden", String(!state.qrOpen));
+    }
+    if (toggleBtn) {
+      toggleBtn.classList.toggle("is-active", state.qrOpen);
+      toggleBtn.setAttribute("aria-expanded", String(state.qrOpen));
+    }
+    if (state.qrOpen) renderPcQrWidget();
+  }
+
   /* -------------------- EVENTS -------------------- */
   function bindEvents() {
+    document.getElementById("pcQrToggleBtn")?.addEventListener("click", () => setPcQrOpen(!state.qrOpen));
+    document.getElementById("pcQrCloseBtn")?.addEventListener("click", () => setPcQrOpen(false));
+    document.getElementById("pcQrTabs")?.addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-qr-tier]");
+      if (!tab) return;
+      state.qrTier = Number(tab.dataset.qrTier) || 2;
+      renderPcQrWidget();
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth <= 768 && state.qrOpen) setPcQrOpen(false);
+    });
+
     document.getElementById("openYtModalBtn")?.addEventListener("click", () => M.openYtModal(state));
     document.getElementById("openTgModalBtn")?.addEventListener("click", () => M.openTgModal(state));
     document.getElementById("orderVoiceBtn")?.addEventListener("click", () => M.openModal("orderModal"));
@@ -1607,7 +1817,7 @@
       if (share) {
         const it = state.catalog.find((x) => String(x.id) === String(share.dataset.shareId));
         if (it) {
-          navigator.clipboard?.writeText(C.buildUtmUrl(it.url, it.title)).catch(() => {});
+          navigator.clipboard?.writeText(C.buildUtmUrl(it.url, it.metric_tag || it.title)).catch(() => {});
           const orig = share.textContent; share.textContent = "Скопировано";
           setTimeout(() => { share.textContent = orig; }, 1200);
         }
@@ -1637,6 +1847,7 @@
         T.endTour();
         closeMobileFilterSheet();
         M.closeTasteDrawer();
+        if (state.qrOpen) setPcQrOpen(false);
         if (genreDd) genreDd.style.display = "none";
         const open = Array.from(document.querySelectorAll(".modal-backdrop")).filter((m) => m.style.display === "flex");
         if (open.length) M.closeModal(open[open.length - 1].id);

@@ -446,3 +446,34 @@
   left: 12px !important;
   right: 12px !important;
 }
+
+
+/* СКРЫВАЕМ ПК QR-ВИДЖЕТ И КНОПКУ НА МОБИЛЬНЫХ */
+.pc-qr-widget,
+.action-qr-btn {
+  display: none !important;
+}
+
+/* 3-Й УРОВЕНЬ НА МОБИЛЬНЫХ */
+.title-card.card-tier3 {
+  border: 1.5px solid var(--frame-tier3-border);
+  box-shadow: inset 0 3px 0 #C084FC, 0 4px 14px rgba(168, 85, 247, 0.18);
+}
+
+/* ГОРИЗОНТАЛЬНЫЙ СКРОЛЛ ВКЛАДОК УРОВНЕЙ (БЕЗ ПЕРЕНОСА В 2 РЯДА НА ТЕЛЕФОНЕ) */
+.access-tabs {
+  flex-wrap: nowrap;
+}
+
+/* АДАПТИВНАЯ РАЗБИВКА ЦЕН ПО ГЛАВАМ В МОДАЛКЕ НА МОБИЛЬНЫХ */
+.chapters-tier-breakdown {
+  padding: 12px;
+}
+.tier-breakdown-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.tier-breakdown-btn {
+  width: 100%;
+}
