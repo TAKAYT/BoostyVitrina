@@ -7,16 +7,23 @@
     return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable;
   };
 
+  let fullscreenGraceUntil = 0;
+
   // 1. Блокировка контекстного меню (кроме полей ввода)
   document.addEventListener("contextmenu", (e) => {
     if (isInputTarget(e.target)) return;
     e.preventDefault();
   });
 
-  // 2. Блокировка горячих клавиш DevTools и просмотра исходного кода
+  // 2. Блокировка горячих клавиш DevTools и просмотра исходного кода (F11 полноэкранный режим разрешён!)
   document.addEventListener("keydown", (e) => {
     const key = (e.key || "").toUpperCase();
     const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+    if (key === "F11") {
+      fullscreenGraceUntil = Date.now() + 2000;
+      return;
+    }
 
     if (
       key === "F12" ||
@@ -28,6 +35,10 @@
       return false;
     }
   }, true);
+
+  document.addEventListener("fullscreenchange", () => {
+    fullscreenGraceUntil = Date.now() + 2000;
+  });
 
   // 3. Запрет перетаскивания изображений и случайного копирования вне полей ввода
   document.addEventListener("dragstart", (e) => {
@@ -50,10 +61,17 @@
     });
   } catch (_) {}
 
-  // 5. Детектор открытого DevTools только на ПК (на телефонах отключён, чтобы не ломать мобильную версию)
+  // 5. Детектор открытого DevTools только на ПК (не срабатывает на F11 и на мобильных)
   const isDesktop = () => {
     const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
     return window.innerWidth > 768 && finePointer;
+  };
+
+  const isFullscreenMode = () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return true;
+    const sw = window.screen ? window.screen.width : 0;
+    const sh = window.screen ? window.screen.height : 0;
+    return (sw > 0 && sh > 0 && Math.abs(window.innerWidth - sw) <= 24 && Math.abs(window.innerHeight - sh) <= 24);
   };
 
   let overlayEl = null;
@@ -95,14 +113,24 @@
       return;
     }
 
-    const threshold = 175;
-    const widthDiff = Math.abs(window.outerWidth - window.innerWidth);
-    const heightDiff = Math.abs(window.outerHeight - window.innerHeight);
-    let detected = widthDiff > threshold || heightDiff > threshold;
+    const inGrace = Date.now() < fullscreenGraceUntil;
+    const inFullscreen = isFullscreenMode();
 
+    let detected = false;
+
+    // Эвристику по разнице размеров окна проверяем только вне F11/fullscreen и вне перехода
+    if (!inGrace && !inFullscreen) {
+      const threshold = 185;
+      const widthDiff = Math.abs(window.outerWidth - window.innerWidth);
+      const heightDiff = Math.abs(window.outerHeight - window.innerHeight);
+      if (widthDiff > threshold || heightDiff > threshold) {
+        detected = true;
+      }
+    }
+
+    // Проверка через debugger работает всегда (включая F11), но срабатывает только при реально открытом DevTools
     if (!detected) {
       const t0 = performance.now();
-      // eslint-disable-next-line no-debugger
       (function () {}).constructor("debugger")();
       if (performance.now() - t0 > 120) {
         detected = true;
@@ -117,9 +145,13 @@
       setLocked(false);
       return;
     }
+    if (Date.now() < fullscreenGraceUntil || isFullscreenMode()) {
+      if (locked) checkDevTools();
+      return;
+    }
     const widthDiff = Math.abs(window.outerWidth - window.innerWidth);
     const heightDiff = Math.abs(window.outerHeight - window.innerHeight);
-    if (widthDiff > 175 || heightDiff > 175) {
+    if (widthDiff > 185 || heightDiff > 185) {
       setLocked(true);
     } else if (locked) {
       checkDevTools();
