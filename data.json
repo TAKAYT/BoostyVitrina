@@ -6147,18 +6147,18 @@
     "hidden_tags": [],
     "chapters": 112,
     "internet_chapters": 112,
-    "free_chapters": 93,
-    "paid_chapters": 19,
+    "free_chapters": 112,
+    "paid_chapters": 0,
     "posts_count": 6,
-    "free_posts_count": 5,
-    "paid_posts_count": 1,
+    "free_posts_count": 6,
+    "paid_posts_count": 0,
     "latest_range": "94-112 гл.",
     "week_range": "94-112 гл.",
     "week_posts_count": 1,
     "week_post_image": "media_cache/covers/bitva_tysyachi_ras_ya_ukroschu_vseh_chud_aaec39ce-9104-4783-8e0b-.jpg",
     "week_post_link": "https://boosty.to/darktaka/posts/a45b761d-9f63-4daf-9606-b41830291412?utm_campaign=bitva_tysyachi_ras_ya_ukroschu_vseh_chudovisch",
     "has_free": true,
-    "free_text": "1-93 гл. бесплатно",
+    "free_text": "1-112 гл. бесплатно",
     "free_posts": [
       {
         "post_id": "d39deeb3-cb70-4f56-a48f-b5a50888f594",
@@ -6194,6 +6194,13 @@
         "range": "86-93 гл.",
         "date": "12.09.2026",
         "link": "https://boosty.to/darktaka/posts/cc53aa2e-e836-4286-add7-f983f314771d?utm_campaign=bitva_tysyachi_ras_ya_ukroschu_vseh_chudovisch"
+      },
+      {
+        "post_id": "a45b761d-9f63-4daf-9606-b41830291412",
+        "title": "Битва тысячи рас: Я укрощу всех чудовищ 94-112 гл.",
+        "range": "94-112 гл.",
+        "date": "18.12.2026",
+        "link": "https://boosty.to/darktaka/posts/a45b761d-9f63-4daf-9606-b41830291412?utm_campaign=bitva_tysyachi_ras_ya_ukroschu_vseh_chudovisch"
       }
     ],
     "all_posts": [
@@ -6268,11 +6275,11 @@
         "range": "94-112 гл.",
         "start_ch": 94,
         "end_ch": 112,
-        "is_free": false,
+        "is_free": true,
         "tier_level": 1,
         "ts": 1797624141,
         "date": "18.12.2026",
-        "image": "https://images.boosty.to/image/a8e1608e-678d-4448-bc71-fcdc81d968b1",
+        "image": "https://images.boosty.to/image/de5224ec-a2fb-4d5b-82cf-9359cbd7d042",
         "link": "https://boosty.to/darktaka/posts/a45b761d-9f63-4daf-9606-b41830291412?utm_campaign=bitva_tysyachi_ras_ya_ukroschu_vseh_chudovisch"
       }
     ],
