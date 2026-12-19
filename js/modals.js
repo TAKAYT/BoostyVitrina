@@ -1,4 +1,4 @@
-/* Модальные окна, выдвижной ползунок тегов, триггеры и выгода в главах ТАКА */
+/* Модальные окна, выдвижной ползунок тегов, динамические цены по уровням и выгода в главах ТАКА */
 (function () {
   "use strict";
 
@@ -26,6 +26,18 @@
     }
   }
 
+  function getTierObj(state, tierNum) {
+    return state.tiers.find((t) => Number(t.tier) === Number(tierNum)) || state.tiers[0] || C.DEFAULT_TIERS[0];
+  }
+
+  function buildPriceChipHtml(tierObj) {
+    if (!tierObj) return "";
+    if (tierObj.has_discount && tierObj.old_price > tierObj.price) {
+      return `<span class="tier-inline-old">${tierObj.old_price} ₽</span> <strong>${tierObj.price} ₽</strong> <span class="tier-inline-disc">${C.escapeHtml(tierObj.discount)}</span>`;
+    }
+    return `<strong>${tierObj.price} ₽</strong>`;
+  }
+
   function openChaptersModal(state, itemId, highlightRecent, focusFree, onOpenCallback) {
     const item = state.catalog.find((i) => String(i.id) === String(itemId));
     if (!item) return;
@@ -36,11 +48,14 @@
       onOpenCallback(item.id);
     }
 
+    const utmCampaign = item.metric_tag || C.translitSlug(item.title);
     const posts = item.all_posts.length > 0
       ? item.all_posts
       : [{
           title: item.title,
           range: `1-${item.total_chapters} гл.`,
+          start_ch: 1,
+          end_ch: item.total_chapters,
           url: item.url,
           date: item.updated,
           is_free: item.free_chapters > 0,
@@ -48,17 +63,24 @@
           tier: item.tier
         }];
 
-    const tierObj = state.tiers.find((t) => t.tier === item.tier) || state.tiers[0];
-    const activePrice = tierObj ? tierObj.price : item.price;
-    const hasDiscount = Boolean(tierObj && tierObj.has_discount);
     const normTitle = C.strictNormalize(item.title);
 
+    // Группируем посты по уровням доступа для динамической разбивки под главами
+    const freePosts = [];
+    const paidByTier = { 1: [], 2: [], 3: [] };
+
     const rowsHtml = posts.map((p, idx) => {
-      const postUrl = C.buildUtmUrl(p.url, item.title);
-      const isFree = p.is_free;
+      const postUrl = C.buildUtmUrl(p.url, utmCampaign);
+      const isFree = Boolean(p.is_free);
+      const pTier = isFree ? 0 : (p.tier >= 1 && p.tier <= 3 ? p.tier : item.tier);
+      const pTierObj = isFree ? null : getTierObj(state, pTier);
+
+      if (isFree) freePosts.push(p);
+      else paidByTier[pTier].push(p);
+
       const cls = [
         "chapter-row",
-        isFree ? "is-free" : "is-paid-glow",
+        isFree ? "is-free" : `is-paid-glow is-tier-${pTier}`,
         focusFree && isFree ? "is-free-focus" : "",
         highlightRecent && p.is_recent ? "is-recent" : ""
       ].filter(Boolean).join(" ");
@@ -70,7 +92,10 @@
         const rawT = String(p.title || "");
         label = C.strictNormalize(rawT) === normTitle ? `Выпуск #${idx + 1}` : (rawT || `Выпуск #${idx + 1}`);
       }
-      const meta = `${p.date || item.updated || "—"} • ${isFree ? "Бесплатно" : `${p.tier} ур.`}`;
+
+      const tierPillHtml = isFree
+        ? `<span class="ch-tier-tag ch-tier-free">Бесплатно</span>`
+        : `<span class="ch-tier-tag ch-tier-${pTier}">${pTier} ур. • ${pTierObj.price} ₽${pTierObj.has_discount ? ` ${C.escapeHtml(pTierObj.discount)}` : ""}</span>`;
 
       return `
         <a href="${C.escapeHtml(postUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}" data-ym-event="${isFree ? "click_free_chapters" : "click_boosty_post"}" data-ym-title="${C.escapeHtml(item.title)}">
@@ -78,12 +103,15 @@
             <span>${C.escapeHtml(label)}</span>
             ${newBadge}
           </div>
-          <div class="chapter-row-meta">${C.escapeHtml(meta)}</div>
+          <div class="chapter-row-meta">
+            <span>${C.escapeHtml(p.date || item.updated || "—")}</span>
+            ${tierPillHtml}
+          </div>
         </a>
       `;
     }).join("");
 
-    // Блок активного сбора на главы (показывается только если есть цель по этому тайтлу)
+    // Блок активного сбора на главы
     let donateBannerHtml = "";
     if (item.donation_goal && Number(item.donation_goal.target) > 0) {
       const dg = item.donation_goal;
@@ -91,7 +119,7 @@
       const target = Math.max(1, Number(dg.target || 1));
       const pct = Math.min(100, Math.round((cur / target) * 100));
       const rawDonateUrl = dg.url || (dg.id ? `${C.BLOG_URL}/single-payment/donation/${dg.id}/target` : `${C.BLOG_URL}/donate`);
-      const donateUrl = C.buildUtmUrl(rawDonateUrl, item.title);
+      const donateUrl = C.buildUtmUrl(rawDonateUrl, utmCampaign);
       donateBannerHtml = `
         <div class="chapters-donate-banner">
           <div class="chapters-donate-head">
@@ -108,30 +136,86 @@
       `;
     }
 
+    const activePaidTiers = [1, 2, 3].filter((lvl) => paidByTier[lvl].length > 0);
+    const primaryTierNum = activePaidTiers.length > 0 ? activePaidTiers[0] : item.tier;
+    const primaryTierObj = getTierObj(state, primaryTierNum);
+
     // Триггер после бесплатных глав
     const freeTriggerHtml = (focusFree && item.paid_chapters > 0 && item.free_chapters > 0)
       ? `<div class="chapters-free-trigger">
            <span>После ${item.free_chapters}-й главы — продолжение уже озвучено до <strong>${item.total_chapters}-й</strong></span>
-           <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, item.title))}" target="_blank" rel="noopener noreferrer" data-ym-event="${tierObj.ymEvent}">Открыть по ${item.tier} ур. ↗</a>
+           <a href="${C.escapeHtml(C.buildUtmUrl(primaryTierObj.url, utmCampaign))}" target="_blank" rel="noopener noreferrer" data-ym-event="${primaryTierObj.ymEvent}">Открыть по ${primaryTierNum} ур. ↗</a>
          </div>`
       : "";
 
-    // Расчёт выгоды в рублях за главу (с учётом активной скидки)
+    // Динамический блок доступности по уровням под списком глав
     let bannerHtml = "";
-    if (item.paid_chapters > 0) {
+    if (activePaidTiers.length > 1) {
+      // У тайтла главы разложены по разным платным уровням (например, часть в 500 ₽, а следующие в 1000 ₽)
+      const breakdownRows = [];
+
+      if (freePosts.length > 0) {
+        const freeRanges = C.formatPostsChapterRanges(freePosts);
+        breakdownRows.push(`
+          <div class="tier-breakdown-row is-free-row">
+            <div class="tier-breakdown-left">
+              <span class="tier-breakdown-pill is-free">Бесплатно</span>
+              <span class="tier-breakdown-range">${C.escapeHtml(freeRanges)}</span>
+            </div>
+            <span class="tier-breakdown-note">Открыто для всех</span>
+          </div>
+        `);
+      }
+
+      activePaidTiers.forEach((lvl) => {
+        const tObj = getTierObj(state, lvl);
+        const rangesStr = C.formatPostsChapterRanges(paidByTier[lvl]);
+        const subUrl = C.buildUtmUrl(tObj.url, utmCampaign);
+        breakdownRows.push(`
+          <div class="tier-breakdown-row is-tier-${lvl}-row">
+            <div class="tier-breakdown-left">
+              <span class="tier-breakdown-pill is-tier-${lvl}">${lvl} уровень</span>
+              <div class="tier-breakdown-info">
+                <strong class="tier-breakdown-range">${C.escapeHtml(rangesStr)}</strong>
+                <span class="tier-breakdown-price">${buildPriceChipHtml(tObj)}/мес</span>
+              </div>
+            </div>
+            <a href="${C.escapeHtml(subUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary tier-breakdown-btn" data-ym-event="${tObj.ymEvent}">Открыть ${lvl} ур. ↗</a>
+          </div>
+        `);
+      });
+
+      bannerHtml = `
+        <div class="chapters-tier-breakdown">
+          <div class="tier-breakdown-head">
+            <strong>Доступ к главам по уровням подписки</strong>
+            <span>Более высокий уровень открывает и все предыдущие главы</span>
+          </div>
+          <div class="tier-breakdown-list">
+            ${breakdownRows.join("")}
+          </div>
+        </div>
+      `;
+    } else if (item.paid_chapters > 0) {
+      // Все платные главы на одном уровне — компактный баннер с выгодой и скидкой
+      const tierObj = primaryTierObj;
+      const activePrice = tierObj.price;
       const perCh = activePrice / item.paid_chapters;
       const perChText = perCh < 1 ? "меньше 1 ₽" : `≈ ${Math.round(perCh)} ₽`;
-      const discountSubHtml = hasDiscount
-        ? `<span class="tariff-discount">Скидка ${C.escapeHtml(tierObj.discount)}</span> Подписка <span class="tariff-old-price">${tierObj.old_price} ₽</span> <strong>${activePrice} ₽/мес</strong> откроет закрытые выпуски без ожидания`
+      const paidRanges = activePaidTiers.length === 1 ? C.formatPostsChapterRanges(paidByTier[activePaidTiers[0]]) : "";
+      const rangePrefix = paidRanges ? `${paidRanges} — ` : "";
+      const daysLeft = C.formatDiscountDaysLeft(tierObj.discount_end_ts);
+      const discountSubHtml = tierObj.has_discount
+        ? `<span class="tariff-discount">Скидка ${C.escapeHtml(tierObj.discount)}${daysLeft ? ` • ${daysLeft}` : ""}</span> Подписка <span class="tariff-old-price">${tierObj.old_price} ₽</span> <strong>${activePrice} ₽/мес</strong> откроет закрытые выпуски без ожидания`
         : `Подписка ${activePrice} ₽/мес откроет закрытые выпуски без ожидания`;
 
       bannerHtml = `
         <div class="chapters-subscribe-banner">
           <div>
-            <div class="chapters-banner-title">Ещё ${item.paid_chapters} глав доступны сразу по ${item.tier} уровню (${perChText} за главу)</div>
+            <div class="chapters-banner-title">${C.escapeHtml(rangePrefix)}доступно по ${tierObj.tier} уровню (${perChText} за главу)</div>
             <div class="chapters-banner-sub">${discountSubHtml}</div>
           </div>
-          <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, item.title))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-ym-event="${tierObj.ymEvent}">Подписаться • ${activePrice} ₽</a>
+          <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, utmCampaign))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-ym-event="${tierObj.ymEvent}">Подписаться • ${activePrice} ₽</a>
         </div>`;
     }
 
@@ -268,18 +352,20 @@
     const t = state.tiers.find((x) => String(x.tier) === String(tierKey));
     const body = document.getElementById("tierInfoBody");
     if (!t || !body) return;
+    const daysLeft = C.formatDiscountDaysLeft(t.discount_end_ts);
     const discountHtml = t.has_discount
       ? `<div class="tariff-price-row" style="margin-bottom:10px;">
-           <span class="tariff-discount">Скидка ${C.escapeHtml(t.discount)}</span>
+           <span class="tariff-discount">Скидка ${C.escapeHtml(t.discount)}${daysLeft ? ` • ${daysLeft}` : ""}</span>
            <span class="tariff-old-price">${t.old_price} ₽</span>
            <span class="tariff-new-price">${t.price} ₽/мес</span>
          </div>`
       : "";
+    const tierUrl = C.buildUtmUrl(t.url, `modal_tier_${t.tier}`);
     body.innerHTML = `
       <h2 class="modal-title-sm">${C.escapeHtml(t.title)} (${t.price} ₽/мес)</h2>
       ${discountHtml}
       <p class="modal-text">${C.escapeHtml(t.desc)}</p>
-      <a href="${C.escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="${t.ymEvent}">Оформить на Boosty • ${t.price} ₽ ↗</a>
+      <a href="${C.escapeHtml(tierUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="${t.ymEvent}">Оформить на Boosty • ${t.price} ₽ ↗</a>
     `;
     openModal("tierInfoModal");
   }
@@ -289,8 +375,9 @@
     const v = variants[variantIdx % variants.length];
     const tier2 = state.tiers.find((t) => t.tier === 2) || C.DEFAULT_TIERS[1];
 
+    const daysLeft = C.formatDiscountDaysLeft(tier2.discount_end_ts);
     const badgeText = tier2.has_discount
-      ? `Скидка ${tier2.discount} • ${tier2.price} ₽ вместо ${tier2.old_price} ₽`
+      ? `Скидка ${tier2.discount} • ${tier2.price} ₽ вместо ${tier2.old_price} ₽${daysLeft ? ` (${daysLeft})` : ""}`
       : v.badge;
     const ctaText = v.cta.replace(/500\s*₽/g, `${tier2.price} ₽`);
 
@@ -309,7 +396,7 @@
     const ctaEl = document.getElementById("promoCtaLink");
     if (ctaEl) {
       ctaEl.textContent = ctaText;
-      ctaEl.href = C.buildUtmUrl(tier2.url, "promo_popup_" + (variantIdx % variants.length));
+      ctaEl.href = C.buildUtmUrl(tier2.url, "modal_promo");
     }
     C.trackEvent("promo_popup_shown", { variant: variantIdx % variants.length });
     openModal("promoModal");
