@@ -1,6 +1,6 @@
 {
   "avatar": "https://images.boosty.to/user/9985474/avatar?change_time=1793782238",
-  "subscribers": 1458,
+  "subscribers": 1459,
   "posts": 738,
   "total_free_chapters": 6220,
   "total_paid_chapters": 3518,
@@ -149,7 +149,7 @@
     "season": "winter",
     "is_night": true,
     "weather": "fireflies",
-    "weather_code": 0,
-    "updated_at": "2026-12-19T02:15:43+03:00"
+    "weather_code": 2,
+    "updated_at": "2026-12-19T06:01:22+03:00"
   }
 }
