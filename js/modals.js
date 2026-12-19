@@ -82,10 +82,10 @@
         "chapter-row",
         isFree ? "is-free" : `is-paid-glow is-tier-${pTier}`,
         focusFree && isFree ? "is-free-focus" : "",
-        highlightRecent && p.is_recent ? "is-recent" : ""
+        p.is_recent ? "is-recent" : ""
       ].filter(Boolean).join(" ");
 
-      const newBadge = highlightRecent && p.is_recent ? `<span class="chapter-new-tag">Новое</span>` : "";
+      const newBadge = p.is_recent ? `<span class="chapter-new-tag">Новое</span>` : "";
 
       let label = p.range;
       if (!label) {
