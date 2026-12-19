@@ -3,8 +3,8 @@
   "subscribers": 1459,
   "posts": 738,
   "total_free_chapters": 6239,
-  "total_paid_chapters": 3499,
-  "total_voiced_chapters": 9738,
+  "total_paid_chapters": 3084,
+  "total_voiced_chapters": 9323,
   "total_internet_chapters": 12063,
   "tiers": [
     {
@@ -160,7 +160,7 @@
     "season": "winter",
     "is_night": true,
     "weather": "fireflies",
-    "weather_code": 0,
-    "updated_at": "2026-12-19T21:58:24+03:00"
+    "weather_code": 1,
+    "updated_at": "2026-12-19T22:26:22+03:00"
   }
 }
