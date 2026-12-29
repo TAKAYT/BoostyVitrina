@@ -191,6 +191,30 @@
   margin-bottom: 10px;
 }
 
+.releases-bar {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.segmented-control {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.segmented-control::-webkit-scrollbar {
+  display: none;
+}
+
+.seg-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  font-size: 12px;
+}
+
 .carousel-arrow {
   display: none !important;
 }

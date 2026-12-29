@@ -620,7 +620,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .releases-bar {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 12px;
 }
 
 .segmented-control {

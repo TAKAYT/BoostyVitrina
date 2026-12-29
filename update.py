@@ -7,6 +7,7 @@ import datetime
 import time
 import os
 import io
+import hashlib
 import html as html_lib
 import xml.etree.ElementTree as ET
 
@@ -22,6 +23,12 @@ YT_CHANNEL_ID = 'UCVIQOnICNIBcLshYisdechQ'
 MEDIA_CACHE_DIR = 'media_cache'
 COVERS_SUBDIR = 'covers'
 ALT_TITLES_FILE = 'alt_titles.json'
+SPECIAL_TITLES_FILE = 'special_titles.json'
+REMANGA_API_BASES = [
+    ('https://api.remanga.org', 'https://remanga.org/'),
+    ('https://api.xn--80aaig9ahr.xn--c1avg', 'https://xn--80aaig9ahr.xn--c1avg/'),
+    ('https://xn--80aaig9ahr.xn--c1avg', 'https://xn--80aaig9ahr.xn--c1avg/'),
+]
 
 _METEO_LAT = 45.0428
 _METEO_LON = 41.9734
@@ -272,14 +279,15 @@ def extract_goal_sums_in_rub(t, goal_type):
     return int(round(raw_cur)), int(round(raw_target))
 
 
-def download_media_to_cache(url, filename, max_width=0, subdir="", crop_yt_bars=False):
+def download_media_to_cache(url, filename, max_width=0, subdir="", crop_yt_bars=False, force_refresh=False):
     if not url or not filename:
         return ""
     target_dir = os.path.join(MEDIA_CACHE_DIR, subdir) if subdir else MEDIA_CACHE_DIR
     os.makedirs(target_dir, exist_ok=True)
     local_path = os.path.join(target_dir, filename).replace('\\', '/')
-    if os.path.exists(local_path) and os.path.getsize(local_path) > 1024:
+    if not force_refresh and os.path.exists(local_path) and os.path.getsize(local_path) > 1024:
         return local_path
+    tmp_path = local_path + ".tmp"
     try:
         req = urllib.request.Request(url, headers={
             'User-Agent': EXTERNAL_HEADERS['User-Agent'],
@@ -299,33 +307,69 @@ def download_media_to_cache(url, filename, max_width=0, subdir="", crop_yt_bars=
                         if max_width > 0 and im.width > max_width:
                             ratio = max_width / float(im.width)
                             im = im.resize((max_width, max(1, int(im.height * ratio))), Image.LANCZOS)
-                        im.save(local_path, format='JPEG', quality=78, optimize=True, progressive=True)
+                        im.save(tmp_path, format='JPEG', quality=78, optimize=True, progressive=True)
+                        os.replace(tmp_path, local_path)
                         return local_path
                     except Exception:
-                        pass
-                with open(local_path, 'wb') as f:
+                        if os.path.exists(tmp_path):
+                            try:
+                                os.remove(tmp_path)
+                            except Exception:
+                                pass
+                with open(tmp_path, 'wb') as f:
                     f.write(content)
+                os.replace(tmp_path, local_path)
                 return local_path
     except Exception:
-        pass
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except Exception:
+                pass
     return ""
 
 
-def cache_cover_image(url, key_id, eng_metric_tag=""):
+def cache_cover_image(url, key_id, eng_metric_tag="", prev_remote_url="", prev_local_path=""):
     if not url or not isinstance(url, str) or 'via.placeholder.com' in url:
         return ""
     if url.startswith(MEDIA_CACHE_DIR + '/'):
         return url
 
+    clean_url = clean_image_url(url)
+    clean_prev_remote = clean_image_url(prev_remote_url) if prev_remote_url else ""
+    prev_local_norm = str(prev_local_path or "").replace('\\', '/')
+
+    # Если URL обложки на Boosty не менялся и локальный файл уже есть — оставляем без лишней скачки
+    if (
+        clean_prev_remote
+        and clean_url == clean_prev_remote
+        and prev_local_norm.startswith(MEDIA_CACHE_DIR + '/')
+        and os.path.exists(prev_local_norm)
+        and os.path.getsize(prev_local_norm) > 1024
+    ):
+        return prev_local_norm
+
+    url_hash = hashlib.md5(clean_url.encode('utf-8')).hexdigest()[:8]
     slug_part = re.sub(r'[^a-zA-Z0-9_-]', '', str(eng_metric_tag or ''))[:40]
     safe_id = re.sub(r'[^a-zA-Z0-9_-]', '', str(key_id or 'cover'))[:24]
     if slug_part and safe_id:
-        fname = f"{slug_part}_{safe_id}.jpg"
+        fname = f"{slug_part}_{safe_id}_{url_hash}.jpg"
     else:
-        fname = f"{slug_part or safe_id or 'cover'}.jpg"
+        fname = f"{slug_part or safe_id or 'cover'}_{url_hash}.jpg"
 
-    cached = download_media_to_cache(url, fname, max_width=340, subdir=COVERS_SUBDIR)
-    return cached or url
+    cover_changed = bool(clean_prev_remote and clean_url != clean_prev_remote)
+    cached = download_media_to_cache(
+        clean_url,
+        fname,
+        max_width=340,
+        subdir=COVERS_SUBDIR,
+        force_refresh=cover_changed
+    )
+    if cached:
+        return cached
+    if prev_local_norm.startswith(MEDIA_CACHE_DIR + '/') and os.path.exists(prev_local_norm) and os.path.getsize(prev_local_norm) > 1024:
+        return prev_local_norm
+    return clean_url
 
 
 def clean_image_url(url):
@@ -705,22 +749,41 @@ def lookup_type_override(clean_title, overrides_dict, alt_titles_cfg=None):
 
 def load_special_titles():
     default_cfg = {
+        "_comment": "Управление особыми рамками и статусами тайтлов (Сакура, Завершённые, Замороженные). Применяется автоматически, если названия совпадают с каталогом Boosty; остальные не отображаются и не мешают.",
         "romance_sakura": [],
         "frozen_titles": [],
         "completed_titles": [],
         "hidden_tags_overrides": {}
     }
-    if os.path.exists('special_titles.json'):
+    if os.path.exists(SPECIAL_TITLES_FILE):
         try:
-            with open('special_titles.json', 'r', encoding='utf-8') as f:
+            with open(SPECIAL_TITLES_FILE, 'r', encoding='utf-8') as f:
                 data = json.load(f)
                 if isinstance(data, dict):
                     for k in default_cfg:
                         if k in data:
                             default_cfg[k] = data[k]
         except Exception as e:
-            print(f"Ошибка чтения special_titles.json: {e}")
+            print(f"Ошибка чтения {SPECIAL_TITLES_FILE}: {e}")
     return default_cfg
+
+
+def save_special_titles(special_cfg):
+    if not isinstance(special_cfg, dict):
+        return
+    try:
+        out = {
+            "_comment": special_cfg.get("_comment") or "Управление особыми рамками и статусами тайтлов (Сакура, Завершённые, Замороженные). Применяется автоматически, если названия совпадают с каталогом Boosty; остальные не отображаются и не мешают.",
+            "romance_sakura": list(special_cfg.get("romance_sakura") or []),
+            "frozen_titles": list(special_cfg.get("frozen_titles") or []),
+            "completed_titles": list(special_cfg.get("completed_titles") or []),
+            "hidden_tags_overrides": dict(special_cfg.get("hidden_tags_overrides") or {})
+        }
+        with open(SPECIAL_TITLES_FILE, 'w', encoding='utf-8') as f:
+            json.dump(out, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+    except Exception as e:
+        print(f"Ошибка сохранения {SPECIAL_TITLES_FILE}: {e}")
 
 
 def resolve_special_flags(clean_title, special_cfg, alt_titles_cfg=None):
@@ -799,56 +862,156 @@ def map_raw_tags_to_catalog_tags(raw_tag_strings):
     return mapped
 
 
-def query_remanga_source(search_title):
+def parse_remanga_status(status_field):
+    if status_field is None:
+        return ""
+    if isinstance(status_field, dict):
+        s_id = status_field.get('id')
+        s_str = f"{status_field.get('name') or ''} {status_field.get('rus_name') or ''} {status_field.get('label') or ''}".lower().replace('ё', 'е').strip()
+        if any(k in s_str for k in ('закончен', 'завершен', 'completed', 'finished', 'ended')):
+            return 'completed'
+        if any(k in s_str for k in ('продолжает', 'выходит', 'ongoing')):
+            return 'ongoing'
+        if any(k in s_str for k in ('заморож', 'приостанов', 'frozen', 'hiatus')):
+            return 'frozen'
+        if any(k in s_str for k in ('анонс', 'announced')):
+            return 'announced'
+        if not s_str and isinstance(s_id, int):
+            return {0: 'completed', 1: 'ongoing', 2: 'frozen', 4: 'announced'}.get(s_id, '')
+        return ''
+    if isinstance(status_field, int):
+        return {0: 'completed', 1: 'ongoing', 2: 'frozen', 4: 'announced'}.get(status_field, '')
+    s_str = str(status_field).lower().replace('ё', 'е').strip()
+    if any(k in s_str for k in ('закончен', 'завершен', 'completed', 'finished', 'ended')):
+        return 'completed'
+    if any(k in s_str for k in ('продолжает', 'выходит', 'ongoing')):
+        return 'ongoing'
+    if any(k in s_str for k in ('заморож', 'приостанов', 'frozen', 'hiatus')):
+        return 'frozen'
+    if any(k in s_str for k in ('анонс', 'announced')):
+        return 'announced'
+    return ''
+
+
+def fetch_remanga_json(path_and_query, timeout=7):
+    for base_url, referer in REMANGA_API_BASES:
+        try:
+            res = fetch_json(
+                f"{base_url}{path_and_query}",
+                timeout=timeout,
+                extra_headers={'Referer': referer, 'Origin': referer.rstrip('/')}
+            )
+            if isinstance(res, dict) and ('content' in res or 'msg' in res):
+                return res
+        except Exception:
+            continue
+    return None
+
+
+def _extract_remanga_chapters_count(obj):
+    if not isinstance(obj, dict):
+        return 0
+    best = int(obj.get('count_chapters') or obj.get('total_chapters') or 0)
+    branches = obj.get('branches')
+    if isinstance(branches, list):
+        for br in branches:
+            if isinstance(br, dict):
+                try:
+                    br_cnt = int(br.get('count_chapters') or br.get('total_chapters') or 0)
+                    if br_cnt > best:
+                        best = br_cnt
+                except Exception:
+                    pass
+    return best
+
+
+def query_remanga_source(search_title, cached_dir="", alt_titles=None, need_details=True):
+    empty_meta = {"dir": cached_dir or "", "status": "", "chapters": 0, "is_finished": False}
     try:
-        q = urllib.parse.quote(search_title)
-        res = fetch_json(
-            f"https://api.remanga.org/api/search/?query={q}&count=5",
-            timeout=6,
-            extra_headers={'Referer': 'https://remanga.org/'}
-        )
-        content_list = res.get('content') if isinstance(res, dict) else []
-        if not isinstance(content_list, list) or not content_list:
-            return None, [], 0
-
-        norm_q = normalize_for_match(search_title)
-        q_stems = [stem_russian_word(w) for w in norm_q.split() if len(w) >= 3]
         best_item = None
-        best_score = -1
+        title_dir = str(cached_dir or "").strip()
 
-        for idx, cand in enumerate(content_list):
-            if not isinstance(cand, dict):
-                continue
-            rus_n = normalize_for_match(cand.get('rus_name') or '')
-            main_n = normalize_for_match(cand.get('main_name') or '')
-            if rus_n == norm_q or main_n == norm_q:
-                best_item = cand
-                break
-            combined = f"{rus_n} {main_n}".strip()
-            cand_stems = [stem_russian_word(w) for w in combined.split() if len(w) >= 3]
-            matched_stems = sum(1 for st in q_stems if any(st in cs or cs in st for cs in cand_stems))
-            score = matched_stems * 10 - idx
-            if q_stems and matched_stems >= max(1, len(q_stems) - 1) and score > best_score:
-                best_score = score
-                best_item = cand
+        if title_dir and need_details:
+            detail_res = fetch_remanga_json(f"/api/titles/{urllib.parse.quote(title_dir)}/", timeout=7)
+            time.sleep(0.12)
+            detail_content = detail_res.get('content') if isinstance(detail_res, dict) else None
+            if isinstance(detail_content, dict) and (detail_content.get('dir') or detail_content.get('id')):
+                best_item = detail_content
 
-        if not best_item and len(content_list) == 1:
-            best_item = content_list[0]
         if not best_item:
-            return None, [], 0
+            candidates_to_try = [search_title]
+            for alt in (alt_titles or []):
+                if alt and alt not in candidates_to_try and len(candidates_to_try) < 3:
+                    candidates_to_try.append(alt)
+
+            for query_text in candidates_to_try:
+                q = urllib.parse.quote(query_text)
+                res = fetch_remanga_json(f"/api/search/?query={q}&count=5", timeout=7)
+                time.sleep(0.12)
+                content_list = res.get('content') if isinstance(res, dict) else []
+                if not isinstance(content_list, list) or not content_list:
+                    continue
+
+                norm_q = normalize_for_match(query_text)
+                q_stems = [stem_russian_word(w) for w in norm_q.split() if len(w) >= 3]
+                best_score = -1
+
+                for idx, cand in enumerate(content_list):
+                    if not isinstance(cand, dict):
+                        continue
+                    rus_n = normalize_for_match(cand.get('rus_name') or '')
+                    main_n = normalize_for_match(cand.get('main_name') or '')
+                    if rus_n == norm_q or main_n == norm_q:
+                        best_item = cand
+                        break
+                    combined = f"{rus_n} {main_n}".strip()
+                    cand_stems = [stem_russian_word(w) for w in combined.split() if len(w) >= 3]
+                    matched_stems = sum(1 for st in q_stems if any(st in cs or cs in st for cs in cand_stems))
+                    score = matched_stems * 10 - idx
+                    if q_stems and matched_stems >= max(1, len(q_stems) - 1) and score > best_score:
+                        best_score = score
+                        best_item = cand
+
+                if not best_item and len(content_list) == 1:
+                    only_c = content_list[0]
+                    if isinstance(only_c, dict):
+                        best_item = only_c
+                if best_item:
+                    break
+
+            if not best_item:
+                return None, [], 0, empty_meta
+
+            title_dir = str(best_item.get('dir') or title_dir or "").strip()
+            # Дозапрашиваем полную карточку тайтла на реманга.орг, чтобы точно получить статус (Закончен/Продолжается) и все главы
+            if title_dir and need_details and (not best_item.get('status') or not best_item.get('branches')):
+                detail_res = fetch_remanga_json(f"/api/titles/{urllib.parse.quote(title_dir)}/", timeout=7)
+                time.sleep(0.12)
+                detail_content = detail_res.get('content') if isinstance(detail_res, dict) else None
+                if isinstance(detail_content, dict):
+                    merged = dict(best_item)
+                    merged.update(detail_content)
+                    best_item = merged
 
         detected_type = parse_remanga_type_strict(best_item.get('type'))
-        remanga_chapters = int(best_item.get('count_chapters') or best_item.get('total_chapters') or 0)
+        remanga_chapters = _extract_remanga_chapters_count(best_item)
+        remanga_status = parse_remanga_status(best_item.get('status'))
         raw_tags = []
         for field in ['genres', 'categories', 'tags']:
             for el in (best_item.get(field) or []):
                 raw_tags.append(el.get('name') or el.get('rus_name') or '' if isinstance(el, dict) else str(el))
-        return detected_type, map_raw_tags_to_catalog_tags(raw_tags), remanga_chapters
+        meta = {
+            "dir": str(best_item.get('dir') or title_dir or "").strip(),
+            "status": remanga_status,
+            "chapters": remanga_chapters,
+            "is_finished": remanga_status == 'completed'
+        }
+        return detected_type, map_raw_tags_to_catalog_tags(raw_tags), remanga_chapters, meta
     except Exception:
-        return None, [], 0
+        return None, [], 0, empty_meta
 
 
-def detect_genres_type_and_internet_chapters(clean_title, overrides_dict, post_tags=None, extra_text="", prev_item=None, voiced_chapters=0, alt_titles_cfg=None):
+def detect_genres_type_and_internet_chapters(clean_title, overrides_dict, post_tags=None, extra_text="", prev_item=None, voiced_chapters=0, alt_titles_cfg=None, alt_titles_list=None, already_completed=False):
     orig_title = resolve_original_title(clean_title, alt_titles_cfg)
     override_type = lookup_type_override(orig_title, overrides_dict, alt_titles_cfg)
 
@@ -858,7 +1021,16 @@ def detect_genres_type_and_internet_chapters(clean_title, overrides_dict, post_t
         if pattern.search(combined_title_text):
             tag_votes_counter[tag_key] = tag_votes_counter.get(tag_key, 0) + 2
 
-    rm_type, rm_tags, rm_chapters = query_remanga_source(orig_title)
+    prev_rm_dir = str((prev_item or {}).get("remanga_dir") or "").strip()
+    prev_rm_status = str((prev_item or {}).get("remanga_status") or "").strip()
+    prev_rm_chapters = int((prev_item or {}).get("remanga_chapters") or 0)
+
+    rm_type, rm_tags, rm_chapters, rm_meta = query_remanga_source(
+        orig_title,
+        cached_dir=prev_rm_dir,
+        alt_titles=alt_titles_list,
+        need_details=(not already_completed or prev_rm_chapters == 0)
+    )
     for t in rm_tags:
         tag_votes_counter[t] = tag_votes_counter.get(t, 0) + 2
 
@@ -874,8 +1046,21 @@ def detect_genres_type_and_internet_chapters(clean_title, overrides_dict, post_t
     if orig_title not in overrides_dict:
         overrides_dict[orig_title] = ""
 
+    final_rm_dir = rm_meta.get("dir") or prev_rm_dir
+    final_rm_status = rm_meta.get("status") or prev_rm_status
+    final_rm_chapters = int(rm_meta.get("chapters") or 0) or prev_rm_chapters
+
+    # Авто-определение завершённости: на реманга.орг статус «Закончен» (нет продолжения) и озвучены все главы
+    is_finished_on_remanga = (final_rm_status == 'completed')
+    all_chapters_voiced = (final_rm_chapters > 0 and int(voiced_chapters or 0) >= final_rm_chapters)
+    auto_completed = bool(is_finished_on_remanga and all_chapters_voiced)
+    if not auto_completed and bool((prev_item or {}).get("auto_completed")):
+        # Сохраняем прежний авто-статус при временном сбое API, если Remanga не сообщила о продолжении
+        if final_rm_status not in ('ongoing', 'announced') and (final_rm_chapters == 0 or int(voiced_chapters or 0) >= final_rm_chapters):
+            auto_completed = True
+
     max_internet_chapters = max(
-        int(rm_chapters or 0),
+        int(final_rm_chapters or 0),
         int((prev_item or {}).get("internet_chapters") or 0),
         int(voiced_chapters or 0)
     )
@@ -884,7 +1069,13 @@ def detect_genres_type_and_internet_chapters(clean_title, overrides_dict, post_t
         t for t, _ in sorted(tag_votes_counter.items(), key=lambda kv: kv[1], reverse=True)
     ] or ["фэнтези"]
 
-    return verified_tags[:3], final_type, max_internet_chapters
+    remanga_info = {
+        "remanga_dir": final_rm_dir,
+        "remanga_status": final_rm_status,
+        "remanga_chapters": final_rm_chapters,
+        "auto_completed": auto_completed
+    }
+    return verified_tags[:3], final_type, max_internet_chapters, remanga_info
 
 
 def fetch_outdoor_weather_state():
@@ -2273,7 +2464,15 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
         thumb = item.get('thumbnail')
         if isinstance(thumb, dict) and thumb.get('url'):
             remote_cover = clean_image_url(thumb['url'])
-        cover = cache_cover_image(remote_cover, bundle_id, eng_metric_tag)
+        elif item.get('coverUrl'):
+            remote_cover = clean_image_url(item.get('coverUrl'))
+        cover = cache_cover_image(
+            remote_cover,
+            bundle_id,
+            eng_metric_tag,
+            prev_remote_url=prev_remote,
+            prev_local_path=prev_item.get('image', '')
+        )
 
         b_range, b_start, b_end = parse_strict_chapter_info(raw_title)
         for extra_field in [
@@ -2349,20 +2548,35 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
         for mp in matched_posts[:6]:
             all_post_tags.extend(extract_post_tag_names(mp))
 
-        genres, content_type, internet_chapters = detect_genres_type_and_internet_chapters(
+        special_flags = resolve_special_flags(clean_title, special_cfg, alt_titles_cfg)
+        genres, content_type, internet_chapters, rm_info = detect_genres_type_and_internet_chapters(
             clean_title, overrides_dict, all_post_tags,
             extra_text=str(item.get('description', '')),
             prev_item=prev_item, voiced_chapters=total_chapters,
-            alt_titles_cfg=alt_titles_cfg
+            alt_titles_cfg=alt_titles_cfg,
+            alt_titles_list=alt_titles_list,
+            already_completed=special_flags["is_completed"]
         )
-        special_flags = resolve_special_flags(clean_title, special_cfg, alt_titles_cfg)
+        is_completed_final = bool(special_flags["is_completed"] or (rm_info["auto_completed"] and not special_flags["is_frozen"]))
+        if rm_info["auto_completed"] and not special_flags["is_frozen"] and not special_flags["is_completed"]:
+            comp_list = special_cfg.setdefault("completed_titles", [])
+            if clean_title not in comp_list:
+                comp_list.append(clean_title)
+                special_cfg["_dirty"] = True
 
         raw_latest_post_url = f"https://boosty.to/{BLOG_NAME}/posts/{latest_post_id}" if latest_post_id else feed_link
         raw_free_post_url = (
             f"https://boosty.to/{BLOG_NAME}/posts/{free_post_id}"
             if free_post_id else (f"{feed_link}&onlyAllowed=true" if has_free else feed_link)
         )
-        week_img = cache_cover_image(stats_a["week_post_image"], f"{bundle_id}_wk", eng_metric_tag) if stats_a["week_post_image"] else cover
+        week_remote_img = clean_image_url(stats_a["week_post_image"]) if stats_a["week_post_image"] else ""
+        week_img = cache_cover_image(
+            week_remote_img,
+            f"{bundle_id}_wk",
+            eng_metric_tag,
+            prev_remote_url=prev_item.get('week_post_remote_image', ''),
+            prev_local_path=prev_item.get('week_post_image', '')
+        ) if week_remote_img else cover
 
         result.append({
             "id": bundle_id,
@@ -2372,10 +2586,15 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
             "alt_titles": alt_titles_list,
             "image": cover,
             "remote_image": remote_cover,
+            "week_post_remote_image": week_remote_img,
             "content_type": content_type,
             "is_frozen": special_flags["is_frozen"],
             "is_romance": special_flags["is_romance"],
-            "is_completed": special_flags["is_completed"],
+            "is_completed": is_completed_final,
+            "auto_completed": rm_info["auto_completed"],
+            "remanga_dir": rm_info["remanga_dir"],
+            "remanga_status": rm_info["remanga_status"],
+            "remanga_chapters": rm_info["remanga_chapters"],
             "hidden_tags": special_flags["hidden_tags"],
             "chapters": total_chapters,
             "internet_chapters": max(internet_chapters, total_chapters),
@@ -2455,7 +2674,13 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
                     if img_c:
                         remote_cover = img_c
                         break
-        c_image = cache_cover_image(remote_cover, custom_id, eng_metric_tag)
+        c_image = cache_cover_image(
+            remote_cover,
+            custom_id,
+            eng_metric_tag,
+            prev_remote_url=prev_remote,
+            prev_local_path=prev_item.get('image', '')
+        )
 
         total_chapters = stats_a["max_ch"] if stats_a["max_ch"] > 0 else max(int(custom.get("chapters") or 0), int(prev_item.get('chapters') or 0))
         free_chapters = min(stats_a["free_ch"], total_chapters) if total_chapters > 0 else stats_a["free_ch"]
@@ -2467,18 +2692,33 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
         real_paid_posts_count = max(0, real_posts_count - real_free_posts_count)
 
 
-        genres, content_type, internet_chapters = detect_genres_type_and_internet_chapters(
-            c_title, overrides_dict, prev_item=prev_item, voiced_chapters=total_chapters,
-            alt_titles_cfg=alt_titles_cfg
-        )
         special_flags = resolve_special_flags(c_title, special_cfg, alt_titles_cfg)
+        genres, content_type, internet_chapters, rm_info = detect_genres_type_and_internet_chapters(
+            c_title, overrides_dict, prev_item=prev_item, voiced_chapters=total_chapters,
+            alt_titles_cfg=alt_titles_cfg,
+            alt_titles_list=alt_titles_list,
+            already_completed=special_flags["is_completed"]
+        )
+        is_completed_final = bool(special_flags["is_completed"] or (rm_info["auto_completed"] and not special_flags["is_frozen"]))
+        if rm_info["auto_completed"] and not special_flags["is_frozen"] and not special_flags["is_completed"]:
+            comp_list = special_cfg.setdefault("completed_titles", [])
+            if c_title not in comp_list:
+                comp_list.append(c_title)
+                special_cfg["_dirty"] = True
 
         raw_latest_post_url = f"https://boosty.to/{BLOG_NAME}/posts/{latest_post_id}" if latest_post_id else c_link
         raw_free_post_url = (
             f"https://boosty.to/{BLOG_NAME}/posts/{free_post_id}"
             if free_post_id else (f"{c_link}&onlyAllowed=true" if has_free else c_link)
         )
-        week_img = cache_cover_image(stats_a["week_post_image"], f"{custom_id}_wk", eng_metric_tag) if stats_a["week_post_image"] else c_image
+        week_remote_img = clean_image_url(stats_a["week_post_image"]) if stats_a["week_post_image"] else ""
+        week_img = cache_cover_image(
+            week_remote_img,
+            f"{custom_id}_wk",
+            eng_metric_tag,
+            prev_remote_url=prev_item.get('week_post_remote_image', ''),
+            prev_local_path=prev_item.get('week_post_image', '')
+        ) if week_remote_img else c_image
 
         result.append({
             "id": custom_id,
@@ -2488,10 +2728,15 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
             "alt_titles": alt_titles_list,
             "image": c_image,
             "remote_image": remote_cover,
+            "week_post_remote_image": week_remote_img,
             "content_type": content_type,
             "is_frozen": special_flags["is_frozen"],
             "is_romance": special_flags["is_romance"],
-            "is_completed": special_flags["is_completed"],
+            "is_completed": is_completed_final,
+            "auto_completed": rm_info["auto_completed"],
+            "remanga_dir": rm_info["remanga_dir"],
+            "remanga_status": rm_info["remanga_status"],
+            "remanga_chapters": rm_info["remanga_chapters"],
             "hidden_tags": special_flags["hidden_tags"],
             "chapters": total_chapters,
             "internet_chapters": max(internet_chapters, total_chapters),
@@ -2534,6 +2779,8 @@ if __name__ == '__main__':
 
     data = process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg)
     save_type_overrides(overrides_dict, alt_titles_cfg)
+    if special_cfg.get('_dirty'):
+        save_special_titles(special_cfg)
 
     if data and len(data) > 5:
         stats_data = get_blog_stats_and_goals(data)

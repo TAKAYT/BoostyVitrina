@@ -790,8 +790,10 @@
     const refD = new Date(state.referenceNow);
     const crD = new Date(createdTs);
     const sameCalendarMonth = createdTs > 0 && refD.getFullYear() === crD.getFullYear() && refD.getMonth() === crD.getMonth();
+    const sameCalendarYear = createdTs > 0 && refD.getFullYear() === crD.getFullYear();
     const startsFromOne = Boolean(raw.is_1_to_n) || posts.some((p) => Number(p.start_ch) === 1 || /^1\s*[-–]/.test(String(p.range || "")));
     const isMonthNew = sameCalendarMonth && startsFromOne && totalCh > 0;
+    const isYearNew = sameCalendarYear && startsFromOne && totalCh > 0;
 
     const fallbackUrl = raw.link || raw.url || C.BLOG_URL;
     const safeImg = (raw.image && !String(raw.image).includes("via.placeholder.com")) ? raw.image : C.PLACEHOLDER_SVG;
@@ -867,6 +869,7 @@
       is_completed: isCompleted,
       is_week_new: isWeekNew,
       is_month_new: isMonthNew,
+      is_year_new: isYearNew,
       week_range: raw.week_range || raw.latest_range || "",
       week_post_image: (raw.week_post_image && !String(raw.week_post_image).includes("via.placeholder.com")) ? raw.week_post_image : safeImg,
       week_post_link: raw.week_post_link || raw.latest_post_link || fallbackUrl,
@@ -1162,19 +1165,34 @@
 
   /* -------------------- RELEASES SHELF -------------------- */
   function getShelfItems(mode) {
+    if (mode === "week") {
+      return state.catalog
+        .filter((i) => i.is_week_new)
+        .sort((a, b) => b.updatedTs - a.updatedTs)
+        .slice(0, 24);
+    }
+    if (mode === "month") {
+      return state.catalog
+        .filter((i) => i.is_month_new)
+        .sort((a, b) => b.createdTs - a.createdTs)
+        .slice(0, 32);
+    }
     return state.catalog
-      .filter((i) => (mode === "week" ? i.is_week_new : i.is_month_new))
-      .sort((a, b) => (mode === "week" ? b.updatedTs - a.updatedTs : b.createdTs - a.createdTs))
-      .slice(0, mode === "week" ? 24 : 32);
+      .filter((i) => i.is_year_new)
+      .sort((a, b) => b.createdTs - a.createdTs);
   }
 
   function renderShelf() {
     const weekItems = getShelfItems("week");
     const monthItems = getShelfItems("month");
+    const yearItems = getShelfItems("year");
     C.setText("weekCountSpan", weekItems.length);
     C.setText("monthCountSpan", monthItems.length);
+    C.setText("yearCountSpan", yearItems.length);
 
-    const items = state.shelfMode === "week" ? weekItems : monthItems;
+    const items = state.shelfMode === "week"
+      ? weekItems
+      : (state.shelfMode === "month" ? monthItems : yearItems);
     const track = document.getElementById("releasesTrack");
     if (!track) return;
 
@@ -1209,7 +1227,7 @@
   function handleReleaseClick(itemId, mode) {
     const item = state.catalog.find((i) => String(i.id) === String(itemId));
     if (!item) return;
-    if (mode === "month") {
+    if (mode === "month" || mode === "year") {
       M.closeModal("mediaFeedModal");
       M.openChaptersModal(state, item.id, true, false, recordRecentViewed);
       return;
@@ -1771,18 +1789,16 @@
       renderCatalog();
     });
 
-    document.getElementById("tabWeekBtn")?.addEventListener("click", () => {
-      state.shelfMode = "week";
-      document.getElementById("tabWeekBtn")?.classList.add("active");
-      document.getElementById("tabMonthBtn")?.classList.remove("active");
+    const setShelfTab = (mode) => {
+      state.shelfMode = mode;
+      document.getElementById("tabWeekBtn")?.classList.toggle("active", mode === "week");
+      document.getElementById("tabMonthBtn")?.classList.toggle("active", mode === "month");
+      document.getElementById("tabYearBtn")?.classList.toggle("active", mode === "year");
       renderShelf();
-    });
-    document.getElementById("tabMonthBtn")?.addEventListener("click", () => {
-      state.shelfMode = "month";
-      document.getElementById("tabMonthBtn")?.classList.add("active");
-      document.getElementById("tabWeekBtn")?.classList.remove("active");
-      renderShelf();
-    });
+    };
+    document.getElementById("tabWeekBtn")?.addEventListener("click", () => setShelfTab("week"));
+    document.getElementById("tabMonthBtn")?.addEventListener("click", () => setShelfTab("month"));
+    document.getElementById("tabYearBtn")?.addEventListener("click", () => setShelfTab("year"));
 
     const track = document.getElementById("releasesTrack");
     document.getElementById("shelfPrevBtn")?.addEventListener("click", () => track?.scrollBy({ left: -520, behavior: "smooth" }));
@@ -1794,6 +1810,10 @@
     });
     document.getElementById("modalTabMonthBtn")?.addEventListener("click", () => {
       state.modalShelfMode = "month";
+      M.renderMediaFeedGrid(state, getShelfItems);
+    });
+    document.getElementById("modalTabYearBtn")?.addEventListener("click", () => {
+      state.modalShelfMode = "year";
       M.renderMediaFeedGrid(state, getShelfItems);
     });
 
