@@ -331,6 +331,7 @@
     const items = getShelfItems(mode);
     document.getElementById("modalTabWeekBtn")?.classList.toggle("active", mode === "week");
     document.getElementById("modalTabMonthBtn")?.classList.toggle("active", mode === "month");
+    document.getElementById("modalTabYearBtn")?.classList.toggle("active", mode === "year");
 
     grid.innerHTML = items.length === 0
       ? `<p class="modal-text">Новинок за этот период нет.</p>`
