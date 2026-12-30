@@ -95,7 +95,7 @@
 
       const tierPillHtml = isFree
         ? `<span class="ch-tier-tag ch-tier-free">Бесплатно</span>`
-        : `<span class="ch-tier-tag ch-tier-${pTier}">${pTier} ур. • ${pTierObj.price} ₽${pTierObj.has_discount ? ` ${C.escapeHtml(pTierObj.discount)}` : ""}</span>`;
+        : `<span class="ch-tier-tag ch-tier-${pTier}">${C.escapeHtml(pTierObj.shortTitle || pTierObj.title)} • ${C.formatRub(pTierObj.price)} ₽${pTierObj.has_discount ? ` ${C.escapeHtml(pTierObj.discount)}` : ""}</span>`;
 
       return `
         <a href="${C.escapeHtml(postUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}" data-ym-event="${isFree ? "click_free_chapters" : "click_boosty_post"}" data-ym-title="${C.escapeHtml(item.title)}">
@@ -144,7 +144,7 @@
     const freeTriggerHtml = (focusFree && item.paid_chapters > 0 && item.free_chapters > 0)
       ? `<div class="chapters-free-trigger">
            <span>После ${item.free_chapters}-й главы — продолжение уже озвучено до <strong>${item.total_chapters}-й</strong></span>
-           <a href="${C.escapeHtml(C.buildUtmUrl(primaryTierObj.url, utmCampaign))}" target="_blank" rel="noopener noreferrer" data-ym-event="${primaryTierObj.ymEvent}">Открыть по ${primaryTierNum} ур. ↗</a>
+           <a href="${C.escapeHtml(C.buildUtmUrl(primaryTierObj.url, utmCampaign))}" target="_blank" rel="noopener noreferrer" data-ym-event="${primaryTierObj.ymEvent}">Открыть «${C.escapeHtml(primaryTierObj.shortTitle || primaryTierObj.title)}» ↗</a>
          </div>`
       : "";
 
@@ -174,13 +174,13 @@
         breakdownRows.push(`
           <div class="tier-breakdown-row is-tier-${lvl}-row">
             <div class="tier-breakdown-left">
-              <span class="tier-breakdown-pill is-tier-${lvl}">${lvl} уровень</span>
+              <span class="tier-breakdown-pill is-tier-${lvl}">${C.escapeHtml(tObj.shortTitle || tObj.title)}</span>
               <div class="tier-breakdown-info">
                 <strong class="tier-breakdown-range">${C.escapeHtml(rangesStr)}</strong>
                 <span class="tier-breakdown-price">${buildPriceChipHtml(tObj)}/мес</span>
               </div>
             </div>
-            <a href="${C.escapeHtml(subUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary tier-breakdown-btn" data-ym-event="${tObj.ymEvent}">Открыть ${lvl} ур. ↗</a>
+            <a href="${C.escapeHtml(subUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary tier-breakdown-btn" data-ym-event="${tObj.ymEvent}">Открыть ↗</a>
           </div>
         `);
       });
@@ -212,7 +212,7 @@
       bannerHtml = `
         <div class="chapters-subscribe-banner">
           <div>
-            <div class="chapters-banner-title">${C.escapeHtml(rangePrefix)}доступно по ${tierObj.tier} уровню (${perChText} за главу)</div>
+            <div class="chapters-banner-title">${C.escapeHtml(rangePrefix)}доступно в «${C.escapeHtml(tierObj.title)}» (${perChText} за главу)</div>
             <div class="chapters-banner-sub">${discountSubHtml}</div>
           </div>
           <a href="${C.escapeHtml(C.buildUtmUrl(tierObj.url, utmCampaign))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-ym-event="${tierObj.ymEvent}">Подписаться • ${activePrice} ₽</a>
@@ -375,11 +375,16 @@
          </div>`
       : "";
     const tierUrl = C.buildUtmUrl(t.url, `modal_tier_${t.tier}`);
+    const modalDesc = t.fullDesc || t.desc;
+    const modalCta = t.isPatron
+      ? `Стать покровителем • ${C.formatRub(t.price)} ₽ ↗`
+      : `Оформить на Boosty • ${C.formatRub(t.price)} ₽ ↗`;
     body.innerHTML = `
-      <h2 class="modal-title-sm">${C.escapeHtml(t.title)} (${t.price} ₽/мес)</h2>
+      <span class="tariff-kicker" style="margin-bottom:4px;">${C.escapeHtml(t.kicker)}</span>
+      <h2 class="modal-title-sm">${C.escapeHtml(t.title)} (${C.formatRub(t.price)} ₽/мес)</h2>
       ${discountHtml}
-      <p class="modal-text">${C.escapeHtml(t.desc)}</p>
-      <a href="${C.escapeHtml(tierUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="${t.ymEvent}">Оформить на Boosty • ${t.price} ₽ ↗</a>
+      <p class="modal-text">${C.escapeHtml(modalDesc)}</p>
+      <a href="${C.escapeHtml(tierUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="${t.ymEvent}">${C.escapeHtml(modalCta)}</a>
     `;
     openModal("tierInfoModal");
   }

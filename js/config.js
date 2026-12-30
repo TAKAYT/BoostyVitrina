@@ -31,9 +31,11 @@
     {
       tier: 1,
       id: "3988840",
-      kicker: "1 УРОВЕНЬ • БАЗОВЫЙ",
-      title: "Базовый уровень 1 ур.",
-      desc: "Манхва и новые серии манги, которых ещё нигде нет в бесплатном доступе.",
+      kicker: "1 УРОВЕНЬ • СТАРТ",
+      title: "Библиотека",
+      shortTitle: "Библиотека",
+      desc: "Новые главы до выхода в открытый доступ и все тайтлы первого уровня.",
+      fullDesc: "Новые главы до выхода в открытый доступ и все тайтлы первого уровня.",
       price: 250,
       old_price: 0,
       discount: "",
@@ -41,14 +43,18 @@
       url: "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link",
       utmTag: "tier_1_buy",
       ymEvent: "click_tariff_250",
-      featured: false
+      featured: false,
+      priority: false,
+      isPatron: false
     },
     {
       tier: 2,
       id: "3988841",
-      kicker: "2 УРОВЕНЬ • ОПТИМАЛЬНЫЙ ВЫБОР",
-      title: "Основной уровень 2 ур.",
-      desc: "Базовый уровень + Лицензии, доп. ролик, Telegram-чат и закрытые стримы.",
+      kicker: "2 УРОВЕНЬ • ХИТ • ОПТИМАЛЬНЫЙ ВЫБОР",
+      title: "Клуб ТАКА",
+      shortTitle: "Клуб ТАКА",
+      desc: "Всё из «Библиотеки» плюс тайтлы второго уровня и многие запрещённые тайтлы. Закрытый чат в Telegram, доп. ролики и стримы.",
+      fullDesc: "Всё из «Библиотеки» плюс тайтлы второго уровня. Здесь продолжаются многие запрещённые тайтлы. Ещё у нас есть закрытый чат в Telegram, дополнительные ролики и стримы.",
       price: 500,
       old_price: 0,
       discount: "",
@@ -56,14 +62,18 @@
       url: "https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link",
       utmTag: "tier_2_buy",
       ymEvent: "click_tariff_500",
-      featured: true
+      featured: true,
+      priority: true,
+      isPatron: false
     },
     {
       tier: 3,
       id: "3979820",
-      kicker: "3 УРОВЕНЬ • МАКСИМУМ",
-      title: "Доп. поддержка 3 ур.",
-      desc: "Все бонусы 1 и 2 ур. + поддержка лицензий, перевод новых глав и главная поддержка канала.",
+      kicker: "3 УРОВЕНЬ • ВСЕ ОЗВУЧКИ • СПЕЦПРОЕКТЫ",
+      title: "Студия ТАКА",
+      shortTitle: "Студия ТАКА",
+      desc: "Все озвучки ТАКА и всё, что входит в «Клуб». Попробуй спецпроекты с детальным монтажом и звуковыми эффектами.",
+      fullDesc: "Все озвучки ТАКА и всё, что входит в «Клуб». Попробуй спецпроекты с детальным монтажом и звуковыми эффектами.",
       price: 1000,
       old_price: 0,
       discount: "",
@@ -71,7 +81,28 @@
       url: "https://boosty.to/darktaka/purchase/3979820?ssource=DIRECT&share=subscription_link",
       utmTag: "tier_3_buy",
       ymEvent: "click_tariff_1000",
-      featured: false
+      featured: false,
+      priority: true,
+      isPatron: false
+    },
+    {
+      tier: 4,
+      id: "4235265",
+      kicker: "SSS • ПОДДЕРЖКА КОМАНДЫ",
+      title: "Покровитель SSS",
+      shortTitle: "Покровитель SSS",
+      desc: "Все озвучки уже есть в «Студии». Для тех, кто хочет поддержать меня и команду ещё сильнее — личное голосовое при вступлении и ник в закрепе.",
+      fullDesc: "Все озвучки уже есть в «Студии». Этот уровень для тех, кто хочет поддержать меня и команду ещё сильнее. Лично поблагодарю тебя голосовым сообщением при вступлении. Если захочешь, укажу твой ник в закрепе.",
+      price: 10000,
+      old_price: 0,
+      discount: "",
+      discount_end_ts: 0,
+      url: "https://boosty.to/darktaka/purchase/4235265?ssource=DIRECT&share=subscription_link",
+      utmTag: "tier_4_buy",
+      ymEvent: "click_tariff_10000",
+      featured: false,
+      priority: false,
+      isPatron: true
     }
   ];
 
@@ -79,30 +110,30 @@
     {
       badge: "Для постоянных читателей",
       title: "Снова заглянули на витрину?",
-      desc: "Откройте доступ сразу ко всем закрытым главам, Лицензиям и новым сериям раньше всех — без ожидания на YouTube.",
-      perks: ["Все тайтлы 1 и 2 уровня сразу", "Закрытый Telegram-чат и стримы", "Ежедневные обновления озвучки"],
-      cta: "Открыть всё за 500 ₽/мес ↗"
+      desc: "Откройте «Клуб ТАКА» — все главы из «Библиотеки», запрещённые тайтлы и новые серии раньше всех без ожидания на YouTube.",
+      perks: ["Всё из «Библиотеки» + тайтлы «Клуба ТАКА»", "Закрытый Telegram-чат, доп. ролики и стримы", "Ежедневные обновления озвучки"],
+      cta: "Открыть «Клуб ТАКА» • 500 ₽/мес ↗"
     },
     {
-      badge: "Выгода 2 уровня",
+      badge: "Выгода «Клуба ТАКА»",
       title: "Не ждите выхода серий на YouTube",
-      desc: "Большинство новых глав выходят на Boosty на недели раньше. 2-й уровень снимает все ограничения по каталогу.",
-      perks: ["Доступ к 3 400+ платным главам", "Все Лицензии и эксклюзивные тайтлы", "Всего ~16 ₽ в день за всю базу"],
-      cta: "Оформить 2 уровень • 500 ₽ ↗"
+      desc: "Большинство новых глав выходят на Boosty на недели раньше. Подписка «Клуб ТАКА» открывает максимум серий и комьюнити.",
+      perks: ["Доступ к 3 100+ платным главам", "Запрещённые тайтлы и эксклюзивные серии", "Всего ~16 ₽ в день за всю базу"],
+      cta: "Оформить «Клуб ТАКА» • 500 ₽ ↗"
     },
     {
       badge: "Оптимальный выбор",
       title: "Хватит искать бесплатные куски",
-      desc: "Вы уже знаете, что озвучка заходит — заберите полный доступ ко всем завершённым и онгоинг проектам ТАКА.",
-      perks: ["160+ тайтлов в одном месте", "Удобный переход к нужной главе", "Поддержка выхода новых серий"],
-      cta: "Забрать полный доступ ↗"
+      desc: "Вы уже знаете, что озвучка заходит — заберите доступ к завершённым и онгоинг проектам ТАКА в «Клубе» или «Студии».",
+      perks: ["160+ тайтлов в одном месте", "Удобный переход к нужной главе", "Поддержка выхода новых серий и спецпроектов"],
+      cta: "Вступить в «Клуб ТАКА» ↗"
     },
     {
       badge: "Секретный бонус",
       title: "Присоединяйтесь к закрытому комьюнити",
-      desc: "Подписчики 2 уровня участвуют в закрытых стримах, выбирают новые манхвы и общаются в отдельном чате.",
-      perks: ["Голосования за новые тайтлы на стримах", "Все главы без рекламы и пауз", "Быстрый доступ ко всей библиотеке"],
-      cta: "Вступить на Boosty • 500 ₽ ↗"
+      desc: "Участники «Клуба ТАКА» общаются в закрытом Telegram-чате, смотрят дополнительные ролики и участвуют в стримах.",
+      perks: ["Закрытый чат в Telegram и стримы", "Все главы без рекламы и пауз", "Быстрый доступ ко всей «Библиотеке»"],
+      cta: "Вступить в «Клуб ТАКА» • 500 ₽ ↗"
     }
   ];
 
@@ -156,8 +187,8 @@
     if (priceNum >= 380) return 2;
 
     const tierStr = String(raw.tier || "").toLowerCase();
-    if (tierStr.includes("1000") || tierStr.includes("3 ур") || tierStr.includes("доп.поддержка") || tierStr.includes("доп. поддержка")) return 3;
-    if (tierStr.includes("500") || tierStr.includes("2 ур") || tierStr.includes("основной")) return 2;
+    if (tierStr.includes("1000") || tierStr.includes("3 ур") || tierStr.includes("студия") || tierStr.includes("доп.поддержка") || tierStr.includes("доп. поддержка")) return 3;
+    if (tierStr.includes("500") || tierStr.includes("2 ур") || tierStr.includes("клуб") || tierStr.includes("основной")) return 2;
 
     if (Array.isArray(raw.all_posts) && raw.all_posts.length > 0) {
       let maxPaid = 0;
@@ -285,6 +316,19 @@
     return `${days} дн.`;
   }
 
+  function formatRub(val) {
+    const n = Number(val) || 0;
+    return n.toLocaleString("ru-RU");
+  }
+
+  function cleanBoostyDesc(text) {
+    return String(text || "")
+      .replace(/таййтл/gi, "тайтл")
+      .replace(/\u00a0/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function setText(id, val) {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
@@ -343,6 +387,8 @@
     extractChaptersFromTitle,
     formatPostsChapterRanges,
     formatDiscountDaysLeft,
+    formatRub,
+    cleanBoostyDesc,
     setText,
     getMonthYearKey,
     handleImgError
