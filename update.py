@@ -60,17 +60,40 @@ EXTERNAL_HEADERS = {
 TIER_1_ID = "3988840"
 TIER_2_ID = "3988841"
 TIER_3_ID = "3979820"
+TIER_4_ID = "4235265"
 
 TIER_DEFAULTS = {
-    1: {"id": TIER_1_ID, "name": "Базовый уровень 1 ур.", "price": 250},
-    2: {"id": TIER_2_ID, "name": "Основной уровень 2 ур.", "price": 500},
-    3: {"id": TIER_3_ID, "name": "Доп. поддержка 3 ур.", "price": 1000},
+    1: {
+        "id": TIER_1_ID,
+        "name": "Библиотека",
+        "price": 250,
+        "description": "Новые главы до выхода в открытый доступ и все тайтлы первого уровня.",
+    },
+    2: {
+        "id": TIER_2_ID,
+        "name": "Клуб ТАКА",
+        "price": 500,
+        "description": "Всё из «Библиотеки» плюс тайтлы второго уровня. Здесь продолжаются многие запрещённые тайтлы. Ещё у нас есть закрытый чат в Telegram, дополнительные ролики и стримы.",
+    },
+    3: {
+        "id": TIER_3_ID,
+        "name": "Студия ТАКА",
+        "price": 1000,
+        "description": "Все озвучки ТАКА и всё, что входит в «Клуб». Попробуй спецпроекты с детальным монтажом и звуковыми эффектами.",
+    },
+    4: {
+        "id": TIER_4_ID,
+        "name": "Покровитель SSS",
+        "price": 10000,
+        "description": "Все озвучки уже есть в «Студии». Этот уровень для тех, кто хочет поддержать меня и команду ещё сильнее. Лично поблагодарю тебя голосовым сообщением при вступлении. Если захочешь, укажу твой ник в закрепе.",
+    },
 }
 
 SUB_LINKS = {
     1: f"https://boosty.to/darktaka/purchase/{TIER_1_ID}?ssource=DIRECT&share=subscription_link",
     2: f"https://boosty.to/darktaka/purchase/{TIER_2_ID}?ssource=DIRECT&share=subscription_link",
-    3: f"https://boosty.to/darktaka/purchase/{TIER_3_ID}?ssource=DIRECT&share=subscription_link"
+    3: f"https://boosty.to/darktaka/purchase/{TIER_3_ID}?ssource=DIRECT&share=subscription_link",
+    4: f"https://boosty.to/darktaka/purchase/{TIER_4_ID}?ssource=DIRECT&share=subscription_link",
 }
 
 # Только безопасные сокращения и старые теги Boosty (без пересечений между разными тайтлами!)
@@ -1255,7 +1278,7 @@ def fetch_boosty_subscription_levels():
             old_price = _extract_rub_amount(lv, 'oldCurrencyPrices', 'baseCurrencyPrices', 'oldPrice', 'originalPrice', 'basePrice')
 
             # Пропускаем бесплатный уровень "Отслеживать" (price == 0 и неизвестный ID)
-            if lv.get('isFree') is True or (api_price <= 0 and old_price <= 0 and lid not in (TIER_1_ID, TIER_2_ID, TIER_3_ID)):
+            if lv.get('isFree') is True or (api_price <= 0 and old_price <= 0 and lid not in (TIER_1_ID, TIER_2_ID, TIER_3_ID, TIER_4_ID)):
                 continue
 
             # Извлекаем возможную активную промо-скидку
@@ -1284,11 +1307,15 @@ def fetch_boosty_subscription_levels():
                 t_num = 2
             elif lid == TIER_3_ID:
                 t_num = 3
-            elif '3 ур' in low_name or 'максимальн' in low_name:
+            elif lid == TIER_4_ID:
+                t_num = 4
+            elif 'покровитель' in low_name or 'sss' in low_name or ref_price >= 5000:
+                t_num = 4
+            elif 'студия' in low_name or '3 ур' in low_name or 'максимальн' in low_name:
                 t_num = 3
-            elif '2 ур' in low_name or 'основной' in low_name or 'лиценз' in low_name:
+            elif 'клуб' in low_name or '2 ур' in low_name or 'основной' in low_name or 'лиценз' in low_name:
                 t_num = 2
-            elif '1 ур' in low_name or 'базов' in low_name:
+            elif 'библиотека' in low_name or '1 ур' in low_name or 'базов' in low_name:
                 t_num = 1
             elif ref_price >= 900:
                 t_num = 3
@@ -1317,10 +1344,29 @@ def fetch_boosty_subscription_levels():
             else:
                 safe_name = raw_name or default_cfg["name"]
 
+            desc_parts = []
+            for blk in (lv.get('data') or []):
+                if isinstance(blk, dict) and blk.get('type') == 'text' and blk.get('content'):
+                    raw_c = blk.get('content')
+                    try:
+                        parsed_c = json.loads(raw_c)
+                        if isinstance(parsed_c, list) and parsed_c and isinstance(parsed_c[0], str):
+                            txt_piece = parsed_c[0].strip()
+                            if txt_piece:
+                                desc_parts.append(txt_piece)
+                    except Exception:
+                        txt_piece = str(raw_c).strip()
+                        if txt_piece:
+                            desc_parts.append(txt_piece)
+            raw_desc = " ".join(p if p[-1] in ".!?…" else p + "." for p in desc_parts)
+            raw_desc = re.sub(r"таййтл", "тайтл", raw_desc, flags=re.IGNORECASE)
+            raw_desc = re.sub(r"\s+", " ", raw_desc.replace("\u00a0", " ")).strip()
+
             tiers_by_num[t_num] = {
                 "id": lid or default_cfg["id"],
                 "tier": t_num,
                 "name": safe_name,
+                "description": raw_desc or default_cfg.get("description", ""),
                 "price": safe_price,
                 "old_price": safe_old_price,
                 "discount_percent": discount_percent,
@@ -1341,6 +1387,7 @@ def fetch_boosty_subscription_levels():
                 "id": cfg["id"],
                 "tier": t_num,
                 "name": cfg["name"],
+                "description": cfg.get("description", ""),
                 "price": cfg["price"],
                 "old_price": 0,
                 "discount_percent": 0,
@@ -2004,7 +2051,7 @@ def extract_high_res_cover_from_post(post):
 
 def detect_post_tier_strict(post):
     if not isinstance(post, dict):
-        return {"name": "Базовый уровень 1 ур. 250 ₽", "level": 1, "is_free": False}
+        return {"name": "Библиотека 250 ₽", "level": 1, "is_free": False}
 
     if post.get('hasAccess') is True:
         return {"name": "Бесплатный доступ", "level": 1, "is_free": True}
@@ -2035,15 +2082,16 @@ def detect_post_tier_strict(post):
 
     # Строгая проверка по ID уровня гарантирует, что скидка не собьёт уровень поста
     if sub_id == TIER_1_ID:
-        return {"name": "Базовый уровень 1 ур. 250 ₽", "level": 1, "is_free": False}
+        return {"name": "Библиотека 250 ₽", "level": 1, "is_free": False}
     if sub_id == TIER_2_ID:
-        return {"name": "Основной уровень 2 ур. 500 ₽", "level": 2, "is_free": False}
+        return {"name": "Клуб ТАКА 500 ₽", "level": 2, "is_free": False}
     if sub_id == TIER_3_ID:
-        return {"name": "Доп. поддержка 3 ур. 1000 ₽", "level": 3, "is_free": False}
+        return {"name": "Студия ТАКА 1 000 ₽", "level": 3, "is_free": False}
 
     ref_sub_price = max(sub_price, sub_old_price)
     is_tier_3 = (
         '3 ур' in sub_name
+        or 'студия' in sub_name
         or 'доп.поддержка' in sub_name
         or 'доп поддержка' in sub_name
         or 'максимальн' in sub_name
@@ -2051,17 +2099,18 @@ def detect_post_tier_strict(post):
         or direct_price >= 750
     )
     if is_tier_3:
-        return {"name": "Доп. поддержка 3 ур. 1000 ₽", "level": 3, "is_free": False}
+        return {"name": "Студия ТАКА 1 000 ₽", "level": 3, "is_free": False}
 
     is_tier_2 = (
         'основной уровень' in sub_name
+        or 'клуб' in sub_name
         or '2 ур' in sub_name
         or (380 <= ref_sub_price < 750)
         or (380 <= direct_price < 750)
     )
     if is_tier_2:
-        return {"name": "Основной уровень 2 ур. 500 ₽", "level": 2, "is_free": False}
-    return {"name": "Базовый уровень 1 ур. 250 ₽", "level": 1, "is_free": False}
+        return {"name": "Клуб ТАКА 500 ₽", "level": 2, "is_free": False}
+    return {"name": "Библиотека 250 ₽", "level": 1, "is_free": False}
 
 
 def is_exact_title_match(norm_bundle_title, aliases, post, alt_titles_cfg=None):
@@ -2537,9 +2586,9 @@ def process_data(extra_cfg, overrides_dict, special_cfg, alt_titles_cfg=None):
         real_paid_posts_count = max(0, real_posts_count - real_free_posts_count)
 
         tier_names_map = {
-            1: "Базовый уровень 1 ур. 250 ₽",
-            2: "Основной уровень 2 ур. 500 ₽",
-            3: "Доп. поддержка 3 ур. 1000 ₽"
+            1: "Библиотека 250 ₽",
+            2: "Клуб ТАКА 500 ₽",
+            3: "Студия ТАКА 1 000 ₽"
         }
         tier_name = tier_names_map.get(detected_level, tier_names_map[1])
         sub_link = SUB_LINKS.get(detected_level, SUB_LINKS[1])

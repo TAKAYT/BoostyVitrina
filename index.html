@@ -13,8 +13,8 @@
   <title>ТАКА — Озвучка манги и манхвы</title>
 
   <link rel="icon" type="image/png" href="media_cache/avatar.png">
-  <link rel="stylesheet" href="style.css?v=20261229a">
-  <link rel="stylesheet" href="mobile.css?v=20261229a" media="(max-width: 768px)">
+  <link rel="stylesheet" href="style.css?v=20261230a">
+  <link rel="stylesheet" href="mobile.css?v=20261230a" media="(max-width: 768px)">
 
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
@@ -156,6 +156,7 @@
     <!-- TIERS GRID -->
     <section class="tiers-section" id="tiersSection">
       <div class="tiers-grid" id="tiersGrid"></div>
+      <div class="tiers-patron-wrap" id="tiersPatronWrap"></div>
     </section>
 
     <!-- RELEASES SHELF -->
@@ -200,9 +201,9 @@
       <div class="access-tabs" id="accessTabs">
         <button type="button" class="access-tab active" data-access="all">Все тайтлы <span class="tab-badge" id="cntAll">0</span></button>
         <button type="button" class="access-tab" data-access="free">Бесплатные <span class="tab-badge" id="cntFree">0</span></button>
-        <button type="button" class="access-tab" data-access="tier1">1 уровень • 250 ₽ <span class="tab-badge" id="cntTier1">0</span></button>
-        <button type="button" class="access-tab" data-access="tier2">2 уровень • 500 ₽ <span class="tab-badge" id="cntTier2">0</span></button>
-        <button type="button" class="access-tab" data-access="tier3">3 уровень • 1000 ₽ <span class="tab-badge" id="cntTier3">0</span></button>
+        <button type="button" class="access-tab" data-access="tier1">Библиотека • 250 ₽ <span class="tab-badge" id="cntTier1">0</span></button>
+        <button type="button" class="access-tab" data-access="tier2">Клуб ТАКА • 500 ₽ <span class="tab-badge" id="cntTier2">0</span></button>
+        <button type="button" class="access-tab" data-access="tier3">Студия ТАКА • 1 000 ₽ <span class="tab-badge" id="cntTier3">0</span></button>
       </div>
 
       <div class="controls-row">
@@ -236,8 +237,8 @@
           <option value="completed">Завершённые</option>
           <option value="romance">Романтика</option>
           <option value="frozen">Замороженные</option>
-          <option value="license">2 ур. Лицензия</option>
-          <option value="tier3">3 ур. Поддержка</option>
+          <option value="license">Клуб ТАКА (Лицензия)</option>
+          <option value="tier3">Студия ТАКА (Спецпроекты)</option>
         </select>
 
         <select id="sortFilter" class="control-select" aria-label="Сортировка">
@@ -322,12 +323,13 @@
       <button type="button" class="pc-qr-tab" data-qr-tier="1">1 ур.</button>
       <button type="button" class="pc-qr-tab active" data-qr-tier="2">2 ур.</button>
       <button type="button" class="pc-qr-tab" data-qr-tier="3">3 ур.</button>
+      <button type="button" class="pc-qr-tab pc-qr-tab-sss" data-qr-tier="4">SSS</button>
     </div>
 
     <div id="pcQrCodeBox" class="pc-qr-code-box"></div>
 
     <div class="pc-qr-meta">
-      <div id="pcQrTierTitle" class="pc-qr-tier-title">Основной уровень 2 ур.</div>
+      <div id="pcQrTierTitle" class="pc-qr-tier-title">Клуб ТАКА</div>
       <div id="pcQrPriceLine" class="pc-qr-price-line">500 ₽/мес</div>
     </div>
 
@@ -448,10 +450,10 @@
       <button type="button" class="modal-close" data-close-modal="promoModal" aria-label="Закрыть">✕</button>
       <div class="promo-badge" id="promoBadge">Рекомендация ТАКА</div>
       <h2 class="modal-title-sm" id="promoTitle">Откройте все главы без ожидания</h2>
-      <p class="modal-text" id="promoDesc">Вы уже не первый раз заглядываете на витрину! Подписка 2 уровня открывает сразу всю базу тайтлов, закрытые Лицензии и чат.</p>
+      <p class="modal-text" id="promoDesc">Вы уже не первый раз заглядываете на витрину! Подписка «Клуб ТАКА» открывает «Библиотеку», запрещённые тайтлы, чат и стримы.</p>
       <div class="promo-perks" id="promoPerks"></div>
       <div class="modal-actions-col">
-        <a id="promoCtaLink" href="https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link&utm_campaign=modal_promo" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="promo_popup_click">Открыть всё за 500 ₽/мес ↗</a>
+        <a id="promoCtaLink" href="https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link&utm_campaign=modal_promo" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full" data-ym-event="promo_popup_click">Открыть «Клуб ТАКА» • 500 ₽/мес ↗</a>
         <button type="button" class="btn btn-secondary btn-full" data-close-modal="promoModal">Посмотрю позже</button>
       </div>
     </div>
@@ -508,10 +510,10 @@
   </div>
 
   <script defer src="js/guard.js?v=20261219d"></script>
-  <script defer src="js/config.js?v=20261219c"></script>
+  <script defer src="js/config.js?v=20261230a"></script>
   <script defer src="js/qr.js?v=20261219c"></script>
-  <script defer src="js/modals.js?v=20261229a"></script>
-  <script defer src="js/tour.js?v=20261219c"></script>
-  <script defer src="app.js?v=20261229a"></script>
+  <script defer src="js/modals.js?v=20261230a"></script>
+  <script defer src="js/tour.js?v=20261230a"></script>
+  <script defer src="app.js?v=20261230a"></script>
 </body>
 </html>

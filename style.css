@@ -482,11 +482,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .free-text { color: var(--free-text) !important; }
 .accent-text { color: var(--accent) !important; }
 
-/* TIERS */
+/* TIERS (приоритет: 2 ур. Клуб ТАКА и 3 ур. Студия ТАКА + полоса Покровитель SSS) */
 .tiers-section { margin-bottom: 14px; }
 .tiers-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) minmax(0, 1.04fr);
   gap: 14px;
 }
 
@@ -505,20 +505,36 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   box-shadow: var(--shadow-card);
 }
 
-.tariff-card.is-featured {
-  border: 1.5px solid var(--accent);
-  box-shadow: var(--shadow-card), 0 0 26px var(--accent-soft);
+.tariff-card.has-discount {
+  border-color: rgba(16, 185, 129, 0.50);
 }
 
-.tariff-card.has-discount {
-  border-color: rgba(16, 185, 129, 0.55);
+.tariff-card.is-featured {
+  background: linear-gradient(160deg, var(--accent-soft) 0%, var(--bg-card) 58%);
+  border: 1.5px solid var(--accent);
+  box-shadow: var(--shadow-card), 0 0 28px var(--accent-soft);
+}
+
+.tariff-card.is-studio {
+  background: linear-gradient(160deg, rgba(168, 85, 247, 0.13) 0%, var(--bg-card) 58%);
+  border: 1.5px solid rgba(168, 85, 247, 0.68);
+  box-shadow: var(--shadow-card), 0 0 24px rgba(168, 85, 247, 0.18);
+}
+
+[data-theme="light"] .tariff-card.is-studio {
+  background: linear-gradient(160deg, rgba(124, 58, 237, 0.08) 0%, var(--bg-card) 60%);
+  border-color: rgba(124, 58, 237, 0.55);
+  box-shadow: var(--shadow-card), 0 6px 20px rgba(124, 58, 237, 0.12);
 }
 
 .tariff-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.tariff-kicker { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 3px; }
+.tariff-head-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.tariff-kicker { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 3px; }
 .tariff-card.is-featured .tariff-kicker { color: var(--accent); }
-.tariff-card h3 { font-size: 15px; font-weight: 700; }
-.tariff-desc { font-size: 12.5px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tariff-card.is-studio .tariff-kicker { color: #C084FC; }
+[data-theme="light"] .tariff-card.is-studio .tariff-kicker { color: #7C3AED; }
+.tariff-card h3 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.tariff-desc { font-size: 12.5px; line-height: 1.42; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 .tariff-help-btn {
   width: 24px; height: 24px; border-radius: 50%;
@@ -609,8 +625,83 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .tariff-cta:hover { background: var(--bg-hover); }
-.tariff-card.is-featured .tariff-cta { background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
+.tariff-card.is-featured .tariff-cta { background: var(--accent); color: var(--accent-contrast); border-color: transparent; box-shadow: 0 4px 16px var(--accent-glow); }
 .tariff-card.is-featured .tariff-cta:hover { background: var(--accent-hover); }
+.tariff-card.is-studio .tariff-cta { background: linear-gradient(135deg, #7C3AED, #A855F7); color: #FFFFFF; border-color: transparent; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.30); }
+.tariff-card.is-studio .tariff-cta:hover { filter: brightness(1.08); }
+
+/* VIP PATRON STRIP (ПОКРОВИТЕЛЬ SSS) */
+.tiers-patron-wrap { margin-top: 12px; }
+.tariff-patron-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 18px;
+  border-radius: 16px;
+  background: linear-gradient(105deg, rgba(245, 158, 11, 0.11) 0%, var(--bg-card) 48%, rgba(251, 191, 36, 0.06) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  box-shadow: var(--shadow-card);
+}
+[data-theme="light"] .tariff-patron-card {
+  background: linear-gradient(105deg, rgba(245, 158, 11, 0.10) 0%, var(--bg-card) 52%, rgba(251, 191, 36, 0.05) 100%);
+  border-color: rgba(217, 119, 6, 0.34);
+}
+.tariff-patron-info { min-width: 0; flex: 1; }
+.tariff-patron-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
+.tariff-patron-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, #F59E0B, #FBBF24);
+  color: #1A1205;
+}
+.tariff-patron-head h3 { font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
+.tariff-patron-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #FBBF24;
+}
+[data-theme="light"] .tariff-patron-kicker { color: #B45309; }
+.tariff-patron-desc { font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); }
+.tariff-patron-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.tariff-patron-cta {
+  height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(245, 158, 11, 0.14);
+  color: #FDE68A;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.tariff-patron-cta:hover {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(251, 191, 36, 0.65);
+}
+[data-theme="light"] .tariff-patron-cta {
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400E;
+  border-color: rgba(217, 119, 6, 0.38);
+}
+[data-theme="light"] .tariff-patron-cta:hover {
+  background: rgba(245, 158, 11, 0.22);
+}
 
 /* RELEASES SHELF */
 .releases-section {
@@ -997,13 +1088,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 @media (hover: hover) {
-  .title-card, .tariff-card {
+  .title-card, .tariff-card, .tariff-patron-card {
     transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
                 box-shadow 0.24s ease,
                 border-color 0.24s ease;
   }
   .title-card:hover, .tariff-card:hover {
     transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+  .tariff-patron-card:hover {
+    transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
   }
 }
@@ -1935,7 +2030,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .pc-qr-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 3px;
   border-radius: 10px;

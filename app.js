@@ -991,11 +991,21 @@
 
       const hasDiscount = oldPrice > price && discountPct > 0;
       const discount = hasDiscount ? (String(found.discount_label || "").trim() || `-${discountPct}%`) : "";
-      const safeTitle = (def.tier === 3 && String(found.name || "").includes("2 ур")) ? def.title : (found.name || def.title);
+      const rawName = String(found.name || "").trim();
+      const isLegacyName = /базовый уровень|основной уровень|доп\.?\s*поддержка/i.test(rawName);
+      const safeTitle = (!rawName || isLegacyName || (def.tier === 3 && rawName.includes("2 ур")))
+        ? def.title
+        : rawName;
+      const apiDesc = C.cleanBoostyDesc(found.description || found.desc || "");
+      const safeDesc = apiDesc || def.desc;
+      const safeFullDesc = apiDesc || def.fullDesc || def.desc;
 
       return {
         ...def,
         title: safeTitle,
+        shortTitle: safeTitle,
+        desc: safeDesc,
+        fullDesc: safeFullDesc,
         price,
         old_price: hasDiscount ? oldPrice : 0,
         discount_percent: hasDiscount ? discountPct : 0,
@@ -1012,49 +1022,60 @@
     const t2 = state.tiers.find((t) => t.tier === 2);
     const t3 = state.tiers.find((t) => t.tier === 3);
 
-    const updateTab = (accessKey, tierObj, labelPrefix, badgeId) => {
+    const updateTab = (accessKey, tierObj, fallbackLabel, badgeId) => {
       const btn = document.querySelector(`#accessTabs .access-tab[data-access="${accessKey}"]`);
       if (!btn || !tierObj) return;
       const cntText = document.getElementById(badgeId)?.textContent || "0";
+      const label = tierObj.shortTitle || tierObj.title || fallbackLabel;
       const discHtml = tierObj.has_discount
         ? `<span class="tab-discount-badge">${C.escapeHtml(tierObj.discount)}</span>`
         : "";
-      btn.innerHTML = `${labelPrefix} • ${tierObj.price} ₽ ${discHtml}<span class="tab-badge" id="${badgeId}">${C.escapeHtml(cntText)}</span>`;
+      btn.innerHTML = `${C.escapeHtml(label)} • ${C.formatRub(tierObj.price)} ₽ ${discHtml}<span class="tab-badge" id="${badgeId}">${C.escapeHtml(cntText)}</span>`;
     };
 
-    updateTab("tier1", t1, "1 уровень", "cntTier1");
-    updateTab("tier2", t2, "2 уровень", "cntTier2");
-    updateTab("tier3", t3, "3 уровень", "cntTier3");
+    updateTab("tier1", t1, "Библиотека", "cntTier1");
+    updateTab("tier2", t2, "Клуб ТАКА", "cntTier2");
+    updateTab("tier3", t3, "Студия ТАКА", "cntTier3");
   }
 
   function renderTiers() {
     const grid = document.getElementById("tiersGrid");
     if (!grid) return;
 
-    grid.innerHTML = state.tiers.map((t) => {
+    const mainTiers = state.tiers.filter((t) => !t.isPatron && Number(t.tier) <= 3);
+    const patronTiers = state.tiers.filter((t) => t.isPatron || Number(t.tier) >= 4);
+
+    grid.innerHTML = mainTiers.map((t) => {
       const daysLeft = C.formatDiscountDaysLeft(t.discount_end_ts);
       const disc = t.has_discount
         ? `<span class="tariff-discount">Скидка ${C.escapeHtml(t.discount)}${daysLeft ? ` • ${daysLeft}` : ""}</span>`
         : "";
       const priceRowHtml = t.has_discount
         ? `<div class="tariff-price-row">
-             <span class="tariff-old-price">${t.old_price} ₽</span>
-             <span class="tariff-new-price">${t.price} ₽/мес</span>
+             <span class="tariff-old-price">${C.formatRub(t.old_price)} ₽</span>
+             <span class="tariff-new-price">${C.formatRub(t.price)} ₽/мес</span>
            </div>`
         : "";
-      const btnLabel = t.tier === 2
-        ? `Открыть все тайтлы • ${t.price} ₽/мес`
-        : `Открыть • ${t.price} ₽/мес`;
+      let btnLabel = `Открыть • ${C.formatRub(t.price)} ₽/мес`;
+      if (t.tier === 2) btnLabel = `Выбрать «Клуб» • ${C.formatRub(t.price)} ₽/мес`;
+      else if (t.tier === 3) btnLabel = `Открыть «Студию» • ${C.formatRub(t.price)} ₽/мес`;
+
       const tierBuyUrl = C.buildUtmUrl(t.url, t.utmTag || `tier_${t.tier}_buy`);
+      const cardClasses = [
+        "tariff-card",
+        t.featured ? "is-featured" : "",
+        t.tier === 3 ? "is-studio" : "",
+        t.has_discount ? "has-discount" : ""
+      ].filter(Boolean).join(" ");
 
       return `
-        <div class="tariff-card ${t.featured ? "is-featured" : ""} ${t.has_discount ? "has-discount" : ""}" data-tier-card="${t.tier}">
+        <div class="${cardClasses}" data-tier-card="${t.tier}">
           <div class="tariff-head">
             <div>
               <span class="tariff-kicker">${C.escapeHtml(t.kicker)}</span>
               <h3>${C.escapeHtml(t.title)}</h3>
             </div>
-            <div style="display:flex;gap:6px;align-items:center;">
+            <div class="tariff-head-actions">
               ${disc}
               <button type="button" class="tariff-help-btn" data-tier-help="${t.tier}" aria-label="Подробнее">?</button>
             </div>
@@ -1067,6 +1088,44 @@
         </div>
       `;
     }).join("");
+
+    let patronWrap = document.getElementById("tiersPatronWrap");
+    if (!patronWrap && grid.parentElement) {
+      patronWrap = document.createElement("div");
+      patronWrap.id = "tiersPatronWrap";
+      patronWrap.className = "tiers-patron-wrap";
+      grid.parentElement.appendChild(patronWrap);
+    }
+
+    if (patronWrap) {
+      if (patronTiers.length === 0) {
+        patronWrap.innerHTML = "";
+        patronWrap.style.display = "none";
+      } else {
+        patronWrap.style.display = "";
+        patronWrap.innerHTML = patronTiers.map((t) => {
+          const tierBuyUrl = C.buildUtmUrl(t.url, t.utmTag || `tier_${t.tier}_buy`);
+          return `
+            <div class="tariff-patron-card" data-tier-card="${t.tier}">
+              <div class="tariff-patron-info">
+                <div class="tariff-patron-head">
+                  <span class="tariff-patron-badge">SSS</span>
+                  <h3>${C.escapeHtml(t.title)}</h3>
+                  <span class="tariff-patron-kicker">${C.escapeHtml(t.kicker.replace(/^SSS\s*•\s*/i, ""))}</span>
+                </div>
+                <p class="tariff-patron-desc">${C.escapeHtml(t.desc)}</p>
+              </div>
+              <div class="tariff-patron-actions">
+                <button type="button" class="tariff-help-btn" data-tier-help="${t.tier}" aria-label="Подробнее">?</button>
+                <a href="${C.escapeHtml(tierBuyUrl)}" target="_blank" rel="noopener noreferrer" class="btn tariff-patron-cta" data-ym-event="${t.ymEvent}">
+                  Поддержать • ${C.formatRub(t.price)} ₽/мес ↗
+                </a>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
 
     updateAccessTabTierPrices();
     renderPcQrWidget();
@@ -1350,7 +1409,7 @@
     if (item.is_frozen) badgesArr.push(`<span class="card-badge badge-frozen">❄ Заморожен</span>`);
     if (item.is_completed) badgesArr.push(`<span class="card-badge badge-completed">🔥 Завершён</span>`);
     if (item.is_romance) badgesArr.push(`<span class="card-badge badge-romance">🌸 Романтика</span>`);
-    if (item.has_tier3) badgesArr.push(`<span class="card-badge badge-tier3">💎 3 ур.</span>`);
+    if (item.has_tier3) badgesArr.push(`<span class="card-badge badge-tier3">💎 Студия</span>`);
     else if (item.is_license) badgesArr.push(`<span class="card-badge badge-license">👑 2 ур. Лицензия</span>`);
     const badgesHtml = badgesArr.join("");
 
@@ -1665,16 +1724,16 @@
     const priceEl = document.getElementById("pcQrPriceLine");
     if (priceEl) {
       if (tierObj.has_discount && tierObj.old_price > tierObj.price) {
-        priceEl.innerHTML = `<span class="tariff-old-price">${tierObj.old_price} ₽</span> <strong>${tierObj.price} ₽/мес</strong> <span class="tariff-discount">${C.escapeHtml(tierObj.discount)}</span>`;
+        priceEl.innerHTML = `<span class="tariff-old-price">${C.formatRub(tierObj.old_price)} ₽</span> <strong>${C.formatRub(tierObj.price)} ₽/мес</strong> <span class="tariff-discount">${C.escapeHtml(tierObj.discount)}</span>`;
       } else {
-        priceEl.innerHTML = `<strong>${tierObj.price} ₽/мес</strong>`;
+        priceEl.innerHTML = `<strong>${C.formatRub(tierObj.price)} ₽/мес</strong>`;
       }
     }
 
     const linkEl = document.getElementById("pcQrOpenLink");
     if (linkEl) {
       linkEl.href = qrUrl;
-      linkEl.textContent = `Оформить • ${tierObj.price} ₽ ↗`;
+      linkEl.textContent = `Оформить • ${C.formatRub(tierObj.price)} ₽ ↗`;
     }
 
     if (window.TakaQR && typeof window.TakaQR.renderSvg === "function") {

@@ -10,7 +10,8 @@
     {
       "id": "3988840",
       "tier": 1,
-      "name": "Базовый уровень 1 ур.",
+      "name": "Библиотека",
+      "description": "Новые главы до выхода в открытый доступ и все тайтлы первого уровня.",
       "price": 200,
       "old_price": 250,
       "discount_percent": 20,
@@ -22,7 +23,8 @@
     {
       "id": "3988841",
       "tier": 2,
-      "name": "Основной уровень 2 ур.",
+      "name": "Клуб ТАКА",
+      "description": "Всё из «Библиотеки» плюс тайтлы второго уровня. Здесь продолжаются многие запрещённые тайтлы. Ещё у нас есть закрытый чат в Telegram, дополнительные ролики и стримы.",
       "price": 400,
       "old_price": 500,
       "discount_percent": 20,
@@ -34,7 +36,8 @@
     {
       "id": "3979820",
       "tier": 3,
-      "name": "Доп. поддержка 3 ур.",
+      "name": "Студия ТАКА",
+      "description": "Все озвучки ТАКА и всё, что входит в «Клуб». Попробуй спецпроекты с детальным монтажом и звуковыми эффектами.",
       "price": 800,
       "old_price": 1000,
       "discount_percent": 20,
@@ -42,6 +45,19 @@
       "discount_label": "-20%",
       "discount_end_ts": 1798750800,
       "url": "https://boosty.to/darktaka/purchase/3979820?ssource=DIRECT&share=subscription_link"
+    },
+    {
+      "id": "4235265",
+      "tier": 4,
+      "name": "Покровитель SSS",
+      "description": "Все озвучки уже есть в «Студии». Этот уровень для тех, кто хочет поддержать меня и команду ещё сильнее. Лично поблагодарю тебя голосовым сообщением при вступлении. Если захочешь, укажу твой ник в закрепе.",
+      "price": 10000,
+      "old_price": 0,
+      "discount_percent": 0,
+      "has_discount": false,
+      "discount_label": "",
+      "discount_end_ts": 0,
+      "url": "https://boosty.to/darktaka/purchase/4235265?ssource=DIRECT&share=subscription_link"
     }
   ],
   "goals": [

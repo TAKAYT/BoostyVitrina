@@ -10,7 +10,8 @@
 /* Отключаем тяжёлые blur и анимации на слабых телефонах */
 .glass-panel,
 .title-card,
-.tariff-card {
+.tariff-card,
+.tariff-patron-card {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -178,11 +179,41 @@
 }
 
 .tariff-card.is-featured {
+  order: -2;
+}
+
+.tariff-card.is-studio {
   order: -1;
 }
 
 .tariff-cta {
   height: 36px;
+}
+
+.tiers-patron-wrap {
+  margin-top: 8px;
+}
+
+.tariff-patron-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.tariff-patron-desc {
+  font-size: 12px;
+}
+
+.tariff-patron-actions {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.tariff-patron-cta {
+  flex: 1;
+  height: 36px;
+  font-size: 12.5px;
 }
 
 /* RELEASES SHELF */
@@ -514,6 +545,9 @@
 }
 .tariff-card.is-featured {
   border-color: var(--accent);
+}
+.tariff-card.is-studio {
+  border-color: rgba(168, 85, 247, 0.72);
 }
 .access-tab {
   background: var(--bg-elevated);
