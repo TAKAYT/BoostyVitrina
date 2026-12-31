@@ -3,6 +3,8 @@
   "use strict";
 
   const BLOG_URL = "https://boosty.to/darktaka";
+  // Быстрый откат новогоднего оформления: поменяйте true на false
+  const NEW_YEAR_MODE = true;
   const YT_CHANNEL_ID = "UCVIQOnICNIBcLshYisdechQ";
   const STORAGE_KEY = "taka_vitrina_filters_v6";
   const THEME_KEY = "taka_theme_v5";
@@ -363,6 +365,7 @@
 
   window.TakaConfig = {
     BLOG_URL,
+    NEW_YEAR_MODE,
     YT_CHANNEL_ID,
     STORAGE_KEY,
     THEME_KEY,
