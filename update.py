@@ -2276,13 +2276,22 @@ def analyze_posts_stats(posts_list, fallback_ts, eng_metric_tag="", original_tit
             "week_range": "", "week_posts_count": 0, "week_post_image": "", "week_post_link": ""
         }
 
-    paid_levels = []
+    paid_level_counts = {1: 0, 2: 0, 3: 0}
+    paid_level_latest_ts = {1: 0, 2: 0, 3: 0}
     for mp in posts_list:
         ti = detect_post_tier_strict(mp)
         if not ti["is_free"]:
-            paid_levels.append(ti["level"])
+            lvl = int(ti["level"]) if int(ti["level"]) in (1, 2, 3) else 1
+            mp_ts = int(mp.get('publishTime') or mp.get('createdAt') or 0)
+            paid_level_counts[lvl] += 1
+            if mp_ts > paid_level_latest_ts[lvl]:
+                paid_level_latest_ts[lvl] = mp_ts
             paid_posts_count += 1
-    detected_level = 2 if 2 in paid_levels else 1
+    if paid_posts_count > 0:
+        active_lvls = [lv for lv in (1, 2, 3) if paid_level_counts[lv] > 0]
+        detected_level = max(active_lvls, key=lambda lv: (paid_level_counts[lv], paid_level_latest_ts[lv], lv))
+    else:
+        detected_level = 1
 
     oldest_ts = posts_list[-1].get('publishTime') or posts_list[-1].get('createdAt') or fallback_ts
     if posts_list[0].get('id'):

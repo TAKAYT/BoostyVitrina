@@ -803,6 +803,7 @@
     const normalizedPosts = posts.map((p) => {
       const directPostUrl = p.link || p.url || (p.post_id ? `${C.BLOG_URL}/posts/${p.post_id}` : fallbackUrl);
       const safePostTitle = resolveOriginalTitle(p.title || title);
+      const pTs = p.ts ? Number(p.ts) * 1000 : C.parseDateValue(p.date || "");
       return {
         title: safePostTitle,
         range: p.range || "",
@@ -810,9 +811,9 @@
         end_ch: Number(p.end_ch || 0),
         url: directPostUrl,
         date: p.date || updatedStr,
+        ts: pTs,
         is_free: Boolean(p.is_free),
         is_recent: (() => {
-          const pTs = p.ts ? Number(p.ts) * 1000 : C.parseDateValue(p.date || "");
           if (!pTs) return false;
           const diff = state.referenceNow - pTs;
           return diff >= -86400000 && diff <= 7 * 86400000;
@@ -821,19 +822,53 @@
       };
     });
 
+    // Строго 1 уровень на тайтл без дублей: побеждает уровень с наибольшим числом платных постов,
+    // при равенстве — ориентация на самые последние платные посты.
+    const paidPosts = normalizedPosts.filter((p) => !p.is_free && p.tier >= 1 && p.tier <= 3);
     const paidTiersSet = new Set();
-    normalizedPosts.forEach((p) => {
-      if (!p.is_free && p.tier >= 1 && p.tier <= 3) paidTiersSet.add(p.tier);
+    const tierCounts = { 1: 0, 2: 0, 3: 0 };
+    const tierLatestTs = { 1: 0, 2: 0, 3: 0 };
+    const tierLatestCh = { 1: 0, 2: 0, 3: 0 };
+
+    paidPosts.forEach((p) => {
+      paidTiersSet.add(p.tier);
+      tierCounts[p.tier] = (tierCounts[p.tier] || 0) + 1;
+      if ((p.ts || 0) > tierLatestTs[p.tier]) tierLatestTs[p.tier] = p.ts || 0;
+      if ((p.end_ch || 0) > tierLatestCh[p.tier]) tierLatestCh[p.tier] = p.end_ch || 0;
     });
-    if (paidTiersSet.size === 0 && paidCh > 0) paidTiersSet.add(tier);
+
+    let primaryTier = 0;
+    if (paidPosts.length > 0) {
+      const candidates = [1, 2, 3].filter((lvl) => tierCounts[lvl] > 0);
+      candidates.sort((a, b) => {
+        if (tierCounts[b] !== tierCounts[a]) return tierCounts[b] - tierCounts[a];
+        if (tierLatestTs[b] !== tierLatestTs[a]) return tierLatestTs[b] - tierLatestTs[a];
+        if (tierLatestCh[b] !== tierLatestCh[a]) return tierLatestCh[b] - tierLatestCh[a];
+        return b - a;
+      });
+      primaryTier = candidates[0];
+    } else if (paidCh > 0) {
+      primaryTier = tier;
+      paidTiersSet.add(tier);
+    }
+
     const paidTiers = Array.from(paidTiersSet).sort((a, b) => a - b);
-    const minPaidTier = paidTiers.length > 0 ? paidTiers[0] : tier;
-    const maxPaidTier = paidTiers.length > 0 ? paidTiers[paidTiers.length - 1] : tier;
-    const minTierCfg = state.tiers.find((t) => t.tier === minPaidTier) || tierCfg;
-    const maxTierCfg = state.tiers.find((t) => t.tier === maxPaidTier) || tierCfg;
-    const minPaidPrice = minTierCfg ? minTierCfg.price : price;
-    const maxPaidPrice = maxTierCfg ? maxTierCfg.price : price;
-    const hasTier3 = tier === 3 || paidTiers.includes(3);
+    const activeTierCfg = primaryTier > 0
+      ? (state.tiers.find((t) => t.tier === primaryTier) || tierCfg)
+      : tierCfg;
+    const effPrice = activeTierCfg ? activeTierCfg.price : price;
+    const effOldPrice = activeTierCfg ? (activeTierCfg.old_price || 0) : oldPrice;
+    const effDiscount = activeTierCfg ? (activeTierCfg.discount || "") : discount;
+    const effHasDiscount = Boolean(activeTierCfg && activeTierCfg.has_discount);
+
+    const minPaidTier = paidTiers.length > 0 ? paidTiers[0] : (primaryTier || tier);
+    const maxPaidTier = paidTiers.length > 0 ? paidTiers[paidTiers.length - 1] : (primaryTier || tier);
+    const minTierCfg = state.tiers.find((t) => t.tier === minPaidTier) || activeTierCfg;
+    const maxTierCfg = state.tiers.find((t) => t.tier === maxPaidTier) || activeTierCfg;
+    const minPaidPrice = minTierCfg ? minTierCfg.price : effPrice;
+    const maxPaidPrice = maxTierCfg ? maxTierCfg.price : effPrice;
+    const hasTier4 = Boolean(raw.is_patron || raw.is_sss || Number(raw.tier_level) === 4);
+    const hasTier3 = !hasTier4 && primaryTier === 3;
 
     return {
       id: raw.id || idx,
@@ -847,14 +882,14 @@
       image: safeImg,
       remote_image: remoteImg,
       url: fallbackUrl,
-      tier,
+      tier: primaryTier,
       paid_tiers: paidTiers,
       min_paid_price: minPaidPrice,
       max_paid_price: maxPaidPrice,
-      price,
-      old_price: oldPrice,
-      discount,
-      has_discount: hasDiscount,
+      price: effPrice,
+      old_price: effOldPrice,
+      discount: effDiscount,
+      has_discount: effHasDiscount,
       total_chapters: totalCh,
       free_chapters: freeCh,
       paid_chapters: paidCh,
@@ -862,8 +897,9 @@
       updated: updatedStr,
       updatedTs,
       createdTs,
-      is_license: Boolean(raw.is_license || tier === 2 || paidTiers.includes(2)),
+      is_license: !hasTier4 && primaryTier === 2,
       has_tier3: hasTier3,
+      has_tier4: hasTier4,
       is_frozen: isFrozen,
       is_romance: isRomance,
       is_completed: isCompleted,
@@ -1175,9 +1211,9 @@
 
     C.setText("cntAll", total);
     C.setText("cntFree", state.catalog.filter((i) => i.free_chapters > 0).length);
-    C.setText("cntTier1", state.catalog.filter((i) => i.tier === 1 || i.paid_tiers.includes(1)).length);
-    C.setText("cntTier2", state.catalog.filter((i) => i.tier === 2 || i.paid_tiers.includes(2)).length);
-    C.setText("cntTier3", state.catalog.filter((i) => i.has_tier3).length);
+    C.setText("cntTier1", state.catalog.filter((i) => i.tier === 1).length);
+    C.setText("cntTier2", state.catalog.filter((i) => i.tier === 2).length);
+    C.setText("cntTier3", state.catalog.filter((i) => i.tier === 3).length);
 
     const refDate = new Date(state.referenceNow);
     const months = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
@@ -1327,9 +1363,9 @@
     const q = state.search.trim().toLowerCase();
     const list = state.catalog.filter((item) => {
       if (state.access === "free" && item.free_chapters <= 0) return false;
-      if (state.access === "tier1" && item.tier !== 1 && !item.paid_tiers.includes(1)) return false;
-      if (state.access === "tier2" && item.tier !== 2 && !item.paid_tiers.includes(2)) return false;
-      if (state.access === "tier3" && !item.has_tier3) return false;
+      if (state.access === "tier1" && item.tier !== 1) return false;
+      if (state.access === "tier2" && item.tier !== 2) return false;
+      if (state.access === "tier3" && item.tier !== 3) return false;
       if (state.type !== "all" && item.type !== state.type) return false;
 
       if (state.genres.length > 0) {
@@ -1398,8 +1434,10 @@
     if (item.is_frozen) cls.push("card-frozen");
     else if (item.is_completed) cls.push("card-completed");
     else if (item.is_romance) cls.push("card-romance");
+    else if (item.has_tier4) cls.push("card-tier4");
     else if (item.has_tier3) cls.push("card-tier3");
     else if (item.is_license) cls.push("card-license");
+    else cls.push("card-regular");
 
     card.className = cls.join(" ");
     card.dataset.id = item.id;
@@ -1409,9 +1447,37 @@
     if (item.is_frozen) badgesArr.push(`<span class="card-badge badge-frozen">❄ Заморожен</span>`);
     if (item.is_completed) badgesArr.push(`<span class="card-badge badge-completed">🔥 Завершён</span>`);
     if (item.is_romance) badgesArr.push(`<span class="card-badge badge-romance">🌸 Романтика</span>`);
-    if (item.has_tier3) badgesArr.push(`<span class="card-badge badge-tier3">💎 Студия</span>`);
-    else if (item.is_license) badgesArr.push(`<span class="card-badge badge-license">👑 2 ур. Лицензия</span>`);
+    if (item.has_tier4) badgesArr.push(`<span class="card-badge badge-tier4">Покровитель SSS</span>`);
+    else if (item.has_tier3) badgesArr.push(`<span class="card-badge badge-tier3">Студия ТАКА</span>`);
+    else if (item.is_license) badgesArr.push(`<span class="card-badge badge-license">Клуб ТАКА</span>`);
     const badgesHtml = badgesArr.join("");
+
+    const tier3LightningHtml = cls.includes("card-tier3")
+      ? `<svg class="tier3-lightning-svg" viewBox="0 0 260 400" preserveAspectRatio="none" aria-hidden="true">
+           <path class="t3-arc t3-arc-a" d="M18 1 L62 1 L76 -3 L88 4 L126 1 L176 1 L188 4 L202 -2 L242 1"/>
+           <path class="t3-arc t3-arc-b" d="M259 24 L259 88 L263 102 L256 116 L259 190 L259 266 L263 280 L256 294 L259 376"/>
+           <path class="t3-arc t3-arc-a" d="M242 399 L188 399 L174 403 L162 396 L112 399 L72 399 L58 396 L46 402 L18 399"/>
+           <path class="t3-arc t3-arc-b" d="M1 376 L1 294 L-3 280 L4 266 L1 196 L1 118 L-3 104 L4 90 L1 24"/>
+         </svg>`
+      : "";
+
+    const tier4RoyalHtml = cls.includes("card-tier4")
+      ? `<svg class="tier4-crown-svg" viewBox="0 0 44 32" fill="none" aria-hidden="true">
+           <path d="M5 24 L2 10 L13 17 L22 5 L31 17 L42 10 L39 24 Z" fill="url(#t4CrownGrad)" stroke="#FEF3C7" stroke-width="1.2" stroke-linejoin="round"/>
+           <rect x="6" y="24" width="32" height="4.2" rx="1.8" fill="#D97706" stroke="#FEF3C7" stroke-width="0.9"/>
+           <circle cx="22" cy="4.2" r="2.2" fill="#FEF9C3"/>
+           <circle cx="2.5" cy="9.2" r="1.8" fill="#FDE68A"/>
+           <circle cx="41.5" cy="9.2" r="1.8" fill="#FDE68A"/>
+           <defs>
+             <linearGradient id="t4CrownGrad" x1="4" y1="5" x2="40" y2="26" gradientUnits="userSpaceOnUse">
+               <stop offset="0%" stop-color="#FEF08A"/>
+               <stop offset="50%" stop-color="#F59E0B"/>
+               <stop offset="100%" stop-color="#B45309"/>
+             </linearGradient>
+           </defs>
+         </svg>
+         <span class="tier4-ornaments" aria-hidden="true"></span>`
+      : "";
 
     const firstTag = item.tags[0] ? ` • ${C.escapeHtml(item.tags[0])}` : "";
     const hasFree = item.free_chapters > 0;
@@ -1445,6 +1511,8 @@
     const fetchPrio = idx < 6 ? 'fetchpriority="high"' : 'loading="lazy"';
 
     card.innerHTML = `
+      ${tier3LightningHtml}
+      ${tier4RoyalHtml}
       <div class="card-cover-wrap" data-open-chapters="${item.id}">
         <div class="cover-skeleton"></div>
         <img src="${C.escapeHtml(item.image)}" referrerpolicy="no-referrer" data-fb="${C.escapeHtml(item.remote_image || "")}" alt="${C.escapeHtml(item.title)}" class="card-cover-img" ${fetchPrio} decoding="async">

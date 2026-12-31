@@ -671,3 +671,16 @@
 .chapters-subscribe-banner {
   display: none;
 }
+
+/* Оптимизация рамок 3 и 4 уровня на мобильных */
+.tier3-lightning-svg .t3-arc {
+  animation: none;
+  opacity: 0.85;
+  filter: none;
+}
+.tier4-crown-svg {
+  top: -11px;
+  left: -7px;
+  width: 26px;
+  height: 19px;
+}
