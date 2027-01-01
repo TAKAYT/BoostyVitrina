@@ -12,12 +12,12 @@
       "tier": 1,
       "name": "Библиотека",
       "description": "Новые главы до выхода в открытый доступ и все тайтлы первого уровня.",
-      "price": 200,
-      "old_price": 250,
-      "discount_percent": 20,
-      "has_discount": true,
-      "discount_label": "-20%",
-      "discount_end_ts": 1798750800,
+      "price": 250,
+      "old_price": 0,
+      "discount_percent": 0,
+      "has_discount": false,
+      "discount_label": "",
+      "discount_end_ts": 0,
       "url": "https://boosty.to/darktaka/purchase/3988840?ssource=DIRECT&share=subscription_link"
     },
     {
@@ -25,12 +25,12 @@
       "tier": 2,
       "name": "Клуб ТАКА",
       "description": "Всё из «Библиотеки» плюс тайтлы второго уровня. Здесь продолжаются многие запрещённые тайтлы. Ещё у нас есть закрытый чат в Telegram, дополнительные ролики и стримы.",
-      "price": 400,
-      "old_price": 500,
-      "discount_percent": 20,
-      "has_discount": true,
-      "discount_label": "-20%",
-      "discount_end_ts": 1798750800,
+      "price": 500,
+      "old_price": 0,
+      "discount_percent": 0,
+      "has_discount": false,
+      "discount_label": "",
+      "discount_end_ts": 0,
       "url": "https://boosty.to/darktaka/purchase/3988841?ssource=DIRECT&share=subscription_link"
     },
     {
@@ -38,12 +38,12 @@
       "tier": 3,
       "name": "Студия ТАКА",
       "description": "Все озвучки ТАКА и всё, что входит в «Клуб». Попробуй спецпроекты с детальным монтажом и звуковыми эффектами.",
-      "price": 800,
-      "old_price": 1000,
-      "discount_percent": 20,
-      "has_discount": true,
-      "discount_label": "-20%",
-      "discount_end_ts": 1798750800,
+      "price": 1000,
+      "old_price": 0,
+      "discount_percent": 0,
+      "has_discount": false,
+      "discount_label": "",
+      "discount_end_ts": 0,
       "url": "https://boosty.to/darktaka/purchase/3979820?ssource=DIRECT&share=subscription_link"
     },
     {
@@ -94,6 +94,14 @@
   ],
   "tg_news": [
     {
+      "id": "1984",
+      "date": "31.12.2026",
+      "short_text": "Всех с наступающим 🎄 Желаю счастья, больше денег, счастья и всего наилучшего. Я постараюсь в новом году сделать больше новых оз...",
+      "full_text": "Всех с наступающим 🎄 Желаю счастья, больше денег, счастья и всего наилучшего. Я постараюсь в новом году сделать больше новых озвучек и интересных тайтлов, а также все видео будут в новых частях со звуком и эффектами, слегка поднимем планку на следующий год.. Хотел выпустить тень сегодня, НО скорость выгрузки решила что отдыхаю я сегодня ^-^./",
+      "image": "media_cache/tg_1984.jpg",
+      "link": "https://t.me/PoteranSusheter/1984"
+    },
+    {
       "id": "1983",
       "date": "29.12.2026",
       "short_text": "Вторая часть варвара уже сегодня выйдет на бусти в 10:00 по МСК. завтра на ютубе ожидаем - Убийцу-тень (новые главы + перевод)...",
@@ -120,6 +128,15 @@
   ],
   "yt_videos": [
     {
+      "id": "_k6W3-qMpQw",
+      "title": "ГЕРОЙ НЕ ЗНАЮЩИЙ ПОКОЯ ПЕРЕРОДИЛСЯ В НОВОМ МИРЕ ЧТОБЫ ПРОЙТИ ИГРУ НА МАКСИМАЛЬНОЙ СЛОЖНОСТИ...",
+      "date": "01.01.2027",
+      "short_text": "Главы: 1-10 Авторская озвучка манхвы на канале ТАКА. []  Каталог всех озвучек, новые главы на Boosty и ролики на заказ: https:/...",
+      "full_text": "Главы: 1-10\nАвторская озвучка манхвы на канале ТАКА. []\n\nКаталог всех озвучек, новые главы на Boosty и ролики на заказ:\nhttps://takayt.github.io/BoostyVitrina/\n\nПоддержать канал:\n• Спонсорство YouTube: https://www.youtube.com/channel/UCVIQOnICNIBcLshYisdechQ/join\n• DonationAlerts: https://www.donationalerts.com/r/taka_yt\n\nСообщество и новости:\n• Telegram: https://t.me/PoteranSusheter\n• Discord: https://discord.gg/KS6CC35xXP\n\nЕсли ролик понравился — подпишись и поддержи актив, идём к цели 100к актива в день!\n\nFor copyright holders: If you are the author or rights holder of this webtoon and do not want your content used in this video, please contact me at mm4715029@gmail.com and I will remove it immediately.\n\n#озвучкаманги #озвучкаманхвы #така",
+      "image": "media_cache/yt__k6W3-qMpQw.jpg",
+      "link": "https://www.youtube.com/watch?v=_k6W3-qMpQw"
+    },
+    {
       "id": "69QV1Hqum1c",
       "title": "СТРАЖ, ОСТАВШИЙСЯ В ТЫЛУ ЗАЧИЩАЕТ ВРАТА ЧУЖАКОВ...РАЗВЯЗКА ВЕЧНОЙ БИТВЫ ВНУТРИ ВРАТ ЧУДОВИЩ?!",
       "date": "26.12.2026",
@@ -145,22 +162,13 @@
       "full_text": "Главы: 1-62\nАвторская озвучка манхвы на канале ТАКА. \n\nКаталог всех озвучек, новые главы на Boosty и ролики на заказ:\nhttps://takayt.github.io/BoostyVitrina/\n\n[Наступает конец света, и люди, пробудив свои сверхспособности, сражаются с монстрами в башнях. Однако на самой высокой точке башни сидит сильнейший БОСС — Король Демонов Цзю Минг. Он является непреодолимой преградой для людей. Один за другим храбрецы всегда считали себя главными героями истории, но ореол протагонистов так и не появился у них. Когда главные герои теряют свою ауру, они перестают быть главными героями.]\n\nПоддержать канал:\n• Спонсорство YouTube: https://www.youtube.com/channel/UCVIQOnICNIBcLshYisdechQ/join\n• DonationAlerts: https://www.donationalerts.com/r/taka_yt\n\nСообщество и новости:\n• Telegram: https://t.me/PoteranSusheter\n• Discord: https://discord.gg/KS6CC35xXP\n\nЕсли ролик понравился — подпишись и поддержи актив, идём к цели 100к актива в день!\n\nFor copyright holders: If you are the author or rights holder of this webtoon and do not want your content used in this video, please contact me at mm4715029@gmail.com and I will remove it immediately.\n\n#озвучкаманги #озвучкаманхвы #така",
       "image": "media_cache/yt_2tgifCVesAE.jpg",
       "link": "https://www.youtube.com/watch?v=2tgifCVesAE"
-    },
-    {
-      "id": "OSU4I-1u1HA",
-      "title": "ЛУЧШЕГО УБИЙЦУ-ШКОЛЬНИКА ПЕРЕМЕСТИЛИ В ФЭНТЕЗИ МИР ДЛЯ УБИЙСТВА КОРОЛЯ ДЕМОНОВ...",
-      "date": "18.12.2026",
-      "short_text": "Главы 1-160 (Финал):   Каталог всех озвучек, новые главы на Boosty и ролики на заказ: https://takayt.github.io/BoostyVitrina/...",
-      "full_text": "Главы 1-160 (Финал): \n\nКаталог всех озвучек, новые главы на Boosty и ролики на заказ:\nhttps://takayt.github.io/BoostyVitrina/\n\nАвторская озвучка манхвы на канале ТАКА. [Обычный старшеклассник днём и наёмный убийца, живущий в тенях ночью. Синдзё Кай – двуликий парень. Одноклассники его не переваривают из-за его мрачной ауры и тихого характера.\n\nОднажды Синдзё и его одноклассников переместили в другой мир. Мир меча и магии.\nПеред ними явилась дева по имени Леонора, которая сказала им:\n«Вы – «кандидаты в герои», призванные сюда чтобы победить короля демонов. Прошу, помогите нам.»\nКаждому из его одноклассников Леонора даровала своё «благословение» и особый навык. Среди всех «благословений» Синдзё получил навык оценки. Он позволяет ему узнать все подробности о выбранной цели. Одноклассники начали высмеивать его и его бесполезный навык.\nНо с этим навыком, опытом убийцы и своим хладнокровным расчётом Синдзё способен влиять на этот мир из тени.]\n\nПоддержать канал:\n• Спонсорство YouTube: https://www.youtube.com/channel/UCVIQOnICNIBcLshYisdechQ/join\n• DonationAlerts: https://www.donationalerts.com/r/taka_yt\n\nСообщество и новости:\n• Telegram: https://t.me/PoteranSusheter\n• Discord: https://discord.gg/KS6CC35xXP\n\nЕсли ролик понравился — подпишись и поддержи актив, идём к цели 100к актива в день!\n\nFor copyright holders: If you are the author or rights holder of this webtoon and do not want your content used in this video, please contact me at mm4715029@gmail.com and I will remove it immediately.\n\n#озвучкаманги #озвучкаманхвы #така",
-      "image": "media_cache/yt_OSU4I-1u1HA.jpg",
-      "link": "https://www.youtube.com/watch?v=OSU4I-1u1HA"
     }
   ],
   "ambient_state": {
     "season": "winter",
     "is_night": false,
     "weather": "clear",
-    "weather_code": 3,
-    "updated_at": "2026-12-31T13:38:16+03:00"
+    "weather_code": 2,
+    "updated_at": "2027-01-01T14:19:14+03:00"
   }
 }
